@@ -1,0 +1,313 @@
+
+{% extends "base.html" %}
+
+{% block title %}POSTORA | Plan. Create. Publish.{% endblock %}
+
+{% block content %}
+
+<main>
+
+<section class="hero" id="home">
+
+    <div class="hero-content">
+
+        <div class="eyebrow">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            Social Media Management Studio
+        </div>
+
+        <h1>
+            Plan. Create. Publish.
+            <span>Grow Your Brand.</span>
+        </h1>
+
+        <p class="hero-description">
+            A creative workspace to plan, create, schedule and manage
+            your social media content across Instagram, Facebook and
+            LinkedIn — all in one place.
+        </p>
+
+        <div class="platforms">
+            <div class="platform">
+                <i class="fa-brands fa-instagram instagram"></i>
+                Instagram
+            </div>
+            <div class="platform-divider"></div>
+            <div class="platform">
+                <i class="fa-brands fa-facebook facebook"></i>
+                Facebook
+            </div>
+            <div class="platform-divider"></div>
+            <div class="platform">
+                <i class="fa-brands fa-linkedin linkedin"></i>
+                LinkedIn
+            </div>
+        </div>
+
+        <div class="hero-buttons">
+            <a href="{{ url_for('register') }}" class="primary-btn">
+                Start Free Today <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+            <a href="#how-it-works" class="secondary-btn">
+                <i class="fa-regular fa-circle-play"></i>
+                See How It Works
+            </a>
+        </div>
+
+        <div class="hero-checks">
+            <span><i class="fa-solid fa-check"></i> Plan Content</span>
+            <span><i class="fa-solid fa-check"></i> Schedule Posts</span>
+            <span><i class="fa-solid fa-check"></i> Manage Brands</span>
+            <span><i class="fa-solid fa-check"></i> Track Performance</span>
+        </div>
+    </div>
+
+
+    <div class="hero-visual">
+
+        <div class="laptop">
+
+            <div class="laptop-camera"></div>
+
+            <div class="laptop-screen">
+
+                <aside class="preview-sidebar">
+                    <div class="preview-logo">POSTORA<span>.</span></div>
+
+                    <div class="preview-menu selected">
+                        <i class="fa-solid fa-house"></i> Dashboard
+                    </div>
+                    <div class="preview-menu">
+                        <i class="fa-solid fa-layer-group"></i> Brands
+                    </div>
+                    <div class="preview-menu">
+                        <i class="fa-solid fa-pen-to-square"></i> Content Studio
+                    </div>
+                    <div class="preview-menu">
+                        <i class="fa-regular fa-calendar"></i> Calendar
+                    </div>
+                    <div class="preview-menu">
+                        <i class="fa-solid fa-circle-check"></i> Approvals
+                    </div>
+                    <div class="preview-menu">
+                        <i class="fa-solid fa-chart-line"></i> Analytics
+                    </div>
+                    <div class="preview-menu">
+                        <i class="fa-solid fa-gear"></i> Settings
+                    </div>
+                </aside>
+
+                <div class="preview-main">
+
+                    <div class="preview-topbar">
+                        <div>
+                            <h3>Good Morning, Creator! 👋</h3>
+                            <p>Here's your content overview for this week.</p>
+                        </div>
+                        <div class="preview-profile">
+                            <i class="fa-regular fa-bell"></i>
+                            <span>JD</span>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card mint">
+                            <i class="fa-regular fa-calendar-check"></i>
+                            <strong>12</strong>
+                            <small>Total Posts</small>
+                        </div>
+                        <div class="stat-card peach">
+                            <i class="fa-regular fa-clock"></i>
+                            <strong>5</strong>
+                            <small>Scheduled</small>
+                        </div>
+                        <div class="stat-card lavender">
+                            <i class="fa-regular fa-comments"></i>
+                            <strong>4</strong>
+                            <small>In Review</small>
+                        </div>
+                        <div class="stat-card green">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <strong>3</strong>
+                            <small>Published</small>
+                        </div>
+                    </div>
+
+                    <div class="preview-bottom">
+
+                        <div class="calendar-card">
+                            <h4>Content Calendar</h4>
+                            <div class="calendar-month">
+                                November 2026
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </div>
+
+                            <div class="calendar-days">
+                                <span>Mon</span><span>Tue</span><span>Wed</span>
+                                <span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                            </div>
+
+                            <div class="calendar-dates">
+                                <span>2</span><span>3</span><span>4</span>
+                                <span>5</span><span>6</span><span>7</span><span>8</span>
+                                <span>9</span><span>10</span><span>11</span>
+                                <span>12</span><span>13</span><span>14</span><span>15</span>
+                                <span>16</span><span>17</span><span class="today">18</span>
+                                <span>19</span><span>20</span><span>21</span><span>22</span>
+                            </div>
+                        </div>
+
+                        <div class="upcoming-card">
+                            <h4>Upcoming Posts</h4>
+
+                            <div class="upcoming-item">
+                                <div class="post-thumb thumb-one">P</div>
+                                <div>
+                                    <b>Product Launch</b>
+                                    <small>Nov 19, 10:00 AM</small>
+                                </div>
+                                <i class="fa-brands fa-instagram instagram"></i>
+                            </div>
+
+                            <div class="upcoming-item">
+                                <div class="post-thumb thumb-two">B</div>
+                                <div>
+                                    <b>Brand Story</b>
+                                    <small>Nov 20, 02:00 PM</small>
+                                </div>
+                                <i class="fa-brands fa-facebook facebook"></i>
+                            </div>
+
+                            <div class="upcoming-item">
+                                <div class="post-thumb thumb-three">C</div>
+                                <div>
+                                    <b>Career Tips</b>
+                                    <small>Nov 21, 11:00 AM</small>
+                                </div>
+                                <i class="fa-brands fa-linkedin linkedin"></i>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="laptop-base"></div>
+        <div class="desk-decoration">P<span>.</span></div>
+
+    </div>
+</section>
+
+
+<section class="features-section" id="features">
+
+    <div class="section-heading">
+        <div class="section-kicker"><span></span> WHY POSTORA <span></span></div>
+        <h2>Everything You Need to Manage Social Media</h2>
+        <p>One simple workspace. Every part of your content workflow.</p>
+    </div>
+
+    <div class="feature-grid">
+
+        <article class="feature-card feature-mint">
+            <div class="feature-icon mint-icon">
+                <i class="fa-regular fa-pen-to-square"></i>
+            </div>
+            <h3>Create Content</h3>
+            <p>Turn your ideas into engaging posts for every social platform.</p>
+        </article>
+
+        <article class="feature-card feature-peach">
+            <div class="feature-icon peach-icon">
+                <i class="fa-regular fa-calendar-days"></i>
+            </div>
+            <h3>Plan &amp; Schedule</h3>
+            <p>Organize your content with a smart and easy-to-use calendar.</p>
+        </article>
+
+        <article class="feature-card feature-lavender">
+            <div class="feature-icon lavender-icon">
+                <i class="fa-solid fa-users"></i>
+            </div>
+            <h3>Collaborate &amp; Approve</h3>
+            <p>Get reviews and approvals before your content goes live.</p>
+        </article>
+
+        <article class="feature-card feature-orange">
+            <div class="feature-icon orange-icon">
+                <i class="fa-solid fa-chart-column"></i>
+            </div>
+            <h3>Track &amp; Grow</h3>
+            <p>Measure performance and understand what works best.</p>
+        </article>
+
+    </div>
+</section>
+
+
+<section class="how-section" id="how-it-works">
+
+    <div class="section-heading">
+        <div class="section-kicker"><span></span> SIMPLE WORKFLOW <span></span></div>
+        <h2>Your Content Journey, Made Simple</h2>
+        <p>From your first idea to your next big post.</p>
+    </div>
+
+    <div class="steps-grid">
+
+        <div class="step-card">
+            <div class="step-number">01</div>
+            <i class="fa-solid fa-lightbulb"></i>
+            <h3>Create</h3>
+            <p>Write captions, add hashtags and prepare your content.</p>
+        </div>
+
+        <div class="step-card">
+            <div class="step-number">02</div>
+            <i class="fa-regular fa-calendar-check"></i>
+            <h3>Schedule</h3>
+            <p>Choose the platform, date and time for your post.</p>
+        </div>
+
+        <div class="step-card">
+            <div class="step-number">03</div>
+            <i class="fa-solid fa-rocket"></i>
+            <h3>Manage</h3>
+            <p>Review, organize and manage your content in one place.</p>
+        </div>
+
+    </div>
+</section>
+
+
+<section class="pricing-section" id="pricing">
+    <div class="pricing-content">
+        <div class="section-kicker"><span></span> GET STARTED <span></span></div>
+        <h2>Make Space for Your Best Ideas.</h2>
+        <p>Bring your social media workflow together with POSTORA.</p>
+        <a href="{{ url_for('register') }}" class="primary-btn">
+            Create Your Free Account
+            <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    </div>
+</section>
+
+
+<section class="about-section" id="about">
+    <div>
+        <div class="section-kicker"><span></span> ABOUT POSTORA <span></span></div>
+        <h2>Good Ideas Deserve Great Organization.</h2>
+    </div>
+
+    <p>
+        POSTORA is your creative social media management studio.
+        Plan your content, organize your brands, schedule posts and
+        keep your entire content workflow in one beautiful workspace.
+    </p>
+</section>
+
+</main>
+
+{% endblock %}

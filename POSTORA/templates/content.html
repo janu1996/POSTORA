@@ -1,0 +1,169 @@
+
+{% extends "base.html" %}
+{% block title %}Content Studio | POSTORA{% endblock %}
+
+{% block content %}
+<main class="workspace">
+
+    <section class="page-header">
+        <div>
+            <div class="page-eyebrow">CREATE SOMETHING MEANINGFUL</div>
+            <h1>Content Studio</h1>
+            <p>Bring your ideas to life. Create, organize and manage your social media posts.</p>
+        </div>
+
+        <a href="{{ url_for('create_post') }}" class="btn-postora">
+            <i class="fa-solid fa-plus"></i> Create New Post
+        </a>
+    </section>
+
+    <section class="dashboard-stats">
+        <article class="dashboard-stat">
+            <div class="stat-icon stat-teal"><i class="fa-solid fa-file-lines"></i></div>
+            <div>
+                <span>Total Posts</span>
+                <h2>{{ posts|length }}</h2>
+            </div>
+        </article>
+
+        <article class="dashboard-stat">
+            <div class="stat-icon stat-orange"><i class="fa-solid fa-pen"></i></div>
+            <div>
+                <span>Drafts</span>
+                <h2>{{ posts|selectattr('status', 'equalto', 'draft')|list|length }}</h2>
+            </div>
+        </article>
+
+        <article class="dashboard-stat">
+            <div class="stat-icon stat-lavender"><i class="fa-solid fa-clock"></i></div>
+            <div>
+                <span>Scheduled</span>
+                <h2>{{ posts|selectattr('status', 'equalto', 'scheduled')|list|length }}</h2>
+            </div>
+        </article>
+
+        <article class="dashboard-stat">
+            <div class="stat-icon stat-mint"><i class="fa-solid fa-circle-check"></i></div>
+            <div>
+                <span>Published</span>
+                <h2>{{ posts|selectattr('status', 'equalto', 'published')|list|length }}</h2>
+            </div>
+        </article>
+    </section>
+
+    <section class="content-toolbar">
+        <div>
+            <h2>Your Content</h2>
+            <p>All your social media content in one creative space.</p>
+        </div>
+        <div class="content-platform-legend">
+            <span><i class="fa-brands fa-instagram"></i> Instagram</span>
+            <span><i class="fa-brands fa-facebook"></i> Facebook</span>
+            <span><i class="fa-brands fa-linkedin"></i> LinkedIn</span>
+        </div>
+    </section>
+
+    {% if posts %}
+    <section class="content-grid">
+        {% for post in posts %}
+        <article class="content-card post-card">
+
+            <div class="post-card-top">
+                <span class="platform-label platform-{{ post.platform }}">
+                    {% if post.platform == 'instagram' %}
+                        <i class="fa-brands fa-instagram"></i> Instagram
+                    {% elif post.platform == 'facebook' %}
+                        <i class="fa-brands fa-facebook"></i> Facebook
+                    {% else %}
+                        <i class="fa-brands fa-linkedin"></i> LinkedIn
+                    {% endif %}
+                </span>
+
+                <span class="status-pill status-{{ post.status }}">
+                    {{ post.status|replace('_', ' ')|title }}
+                </span>
+            </div>
+
+            {% if post.media %}
+                {% set image_file = post.media|first %}
+                <div class="post-media-preview">
+                    <img src="{{ url_for('static', filename='uploads/' + image_file.file_path) }}"
+                         alt="Post media">
+                </div>
+            {% else %}
+                <div class="post-placeholder">
+                    <i class="fa-regular fa-image"></i>
+                    <span>POST PREVIEW</span>
+                </div>
+            {% endif %}
+
+            <div class="post-card-body">
+                <span class="post-brand">
+                    <i class="fa-solid fa-layer-group"></i>
+                    {{ post.brand.brand_name }}
+                </span>
+
+                <h3>{{ post.title }}</h3>
+
+                <p class="post-caption">
+                    {{ post.caption }}
+                </p>
+
+                {% if post.hashtags %}
+                <div class="post-hashtags">
+                    {{ post.hashtags }}
+                </div>
+                {% endif %}
+
+                <div class="post-date">
+                    <i class="fa-regular fa-calendar"></i>
+                    Created {{ post.created_at.strftime('%d %b %Y') }}
+                </div>
+            </div>
+
+            <div class="post-card-actions">
+                <a href="{{ url_for('edit_post', post_id=post.id) }}"
+                   class="btn-outline-postora">
+                    <i class="fa-solid fa-pen"></i> Edit
+                </a>
+
+                {% if post.status == 'draft' or post.status == 'rejected' %}
+                <form method="POST"
+                      action="{{ url_for('submit_approval', post_id=post.id) }}"
+                      onsubmit="return confirm('Submit this post for approval?');">
+                    <button type="submit" class="post-submit-btn">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+                {% endif %}
+
+                <form method="POST"
+                      action="{{ url_for('delete_post', post_id=post.id) }}"
+                      onsubmit="return confirm('Delete this post permanently?');">
+                    <button type="submit" class="post-delete-btn">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </form>
+            </div>
+
+        </article>
+        {% endfor %}
+    </section>
+
+    {% else %}
+    <section class="dashboard-panel">
+        <div class="empty-state">
+            <div class="empty-state-icon">
+                <i class="fa-solid fa-feather-pointed"></i>
+            </div>
+            <h3>Your creative journey starts here!</h3>
+            <p>You haven't created any posts yet. Start with your first idea.</p>
+            <a href="{{ url_for('create_post') }}" class="btn-postora">
+                <i class="fa-solid fa-plus"></i> Create Your First Post
+            </a>
+        </div>
+    </section>
+    {% endif %}
+
+</main>
+{% endblock %}

@@ -1,0 +1,206 @@
+
+{% extends "base.html" %}
+{% block title %}Create Post | POSTORA{% endblock %}
+
+{% block content %}
+<main class="workspace">
+
+    <section class="page-header">
+        <div>
+            <div class="page-eyebrow">YOUR NEXT BIG IDEA</div>
+            <h1>Create a Post</h1>
+            <p>Write your content, choose a platform and prepare it for publishing.</p>
+        </div>
+        <a href="{{ url_for('content') }}" class="btn-outline-postora">
+            <i class="fa-solid fa-arrow-left"></i> Back to Content
+        </a>
+    </section>
+
+    <div class="content-editor-layout">
+
+        <section class="form-card editor-card">
+            <div class="form-section-heading">
+                <span class="form-section-icon">
+                    <i class="fa-solid fa-pen-nib"></i>
+                </span>
+                <div>
+                    <h2>Post Details</h2>
+                    <p>Give your content its identity.</p>
+                </div>
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('create_post') }}"
+                  enctype="multipart/form-data">
+
+                <div class="form-group">
+                    <label for="title">POST TITLE *</label>
+                    <input type="text" id="title" name="title"
+                           class="form-control"
+                           placeholder="Example: Introducing our new collection"
+                           maxlength="200" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="brand_id">SELECT BRAND *</label>
+                    <select id="brand_id" name="brand_id" class="form-select" required>
+                        <option value="">Choose a brand</option>
+                        {% for brand in brands %}
+                        <option value="{{ brand.id }}">{{ brand.brand_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>CHOOSE SOCIAL PLATFORM *</label>
+                    <div class="platform-options">
+                        <label class="platform-option">
+                            <input type="radio" name="platform"
+                                   value="instagram" required>
+                            <span>
+                                <i class="fa-brands fa-instagram"></i>
+                                Instagram
+                            </span>
+                        </label>
+
+                        <label class="platform-option">
+                            <input type="radio" name="platform"
+                                   value="facebook" required>
+                            <span>
+                                <i class="fa-brands fa-facebook"></i>
+                                Facebook
+                            </span>
+                        </label>
+
+                        <label class="platform-option">
+                            <input type="radio" name="platform"
+                                   value="linkedin" required>
+                            <span>
+                                <i class="fa-brands fa-linkedin"></i>
+                                LinkedIn
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="caption">CAPTION *</label>
+                    <textarea id="caption" name="caption"
+                              class="form-control caption-editor"
+                              rows="7"
+                              maxlength="5000"
+                              placeholder="Write something meaningful for your audience..."
+                              required></textarea>
+                    <div class="character-count">
+                        <span id="captionCount">0</span> / 5000 characters
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="hashtags">HASHTAGS</label>
+                    <textarea id="hashtags" name="hashtags"
+                              class="form-control"
+                              rows="2"
+                              placeholder="#YourBrand #CreativeContent #POSTORA"></textarea>
+                    <small class="field-hint">Separate hashtags using spaces.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="media_file">UPLOAD POST MEDIA</label>
+                    <div class="post-upload-area">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <h3>Choose an image</h3>
+                        <p>PNG, JPG, JPEG, WEBP or GIF · Maximum 10 MB</p>
+                        <input type="file" id="media_file"
+                               name="media_file"
+                               class="form-control"
+                               accept=".png,.jpg,.jpeg,.webp,.gif,image/*">
+                    </div>
+                    <img id="uploadPreview" class="upload-preview"
+                         alt="Selected image preview" hidden>
+                </div>
+
+                <div class="form-group">
+                    <label for="status">SAVE AS</label>
+                    <select name="status" id="status" class="form-select">
+                        <option value="draft">Draft</option>
+                    </select>
+                    <small class="field-hint">
+                        You can submit this draft for approval from Content Studio.
+                    </small>
+                </div>
+
+                <div class="form-actions">
+                    <a href="{{ url_for('content') }}" class="btn-outline-postora">
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn-postora">
+                        <i class="fa-solid fa-floppy-disk"></i> Save Post
+                    </button>
+                </div>
+
+            </form>
+        </section>
+
+        <aside class="editor-guidance">
+            <div class="guidance-leaf"><i class="fa-solid fa-leaf"></i></div>
+            <span class="page-eyebrow">A CREATIVE NOTE</span>
+            <h2>Good content begins with a good story.</h2>
+            <p>
+                Make your message clear, use relevant hashtags
+                and choose the platform that fits your audience.
+            </p>
+
+            <div class="guidance-divider"></div>
+
+            <div class="editor-tip">
+                <i class="fa-solid fa-lightbulb"></i>
+                <div>
+                    <h3>Content tip</h3>
+                    <p>A strong opening line can make your audience stop scrolling.</p>
+                </div>
+            </div>
+        </aside>
+
+    </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const caption = document.getElementById("caption");
+    const count = document.getElementById("captionCount");
+    const fileInput = document.getElementById("media_file");
+    const preview = document.getElementById("uploadPreview");
+
+    if (caption && count) {
+        const updateCount = () => count.textContent = caption.value.length;
+        caption.addEventListener("input", updateCount);
+        updateCount();
+    }
+
+    if (fileInput && preview) {
+        fileInput.addEventListener("change", function () {
+            const file = this.files[0];
+
+            if (!file) {
+                preview.hidden = true;
+                preview.removeAttribute("src");
+                return;
+            }
+
+            if (!file.type.startsWith("image/")) {
+                alert("Please select an image file.");
+                this.value = "";
+                preview.hidden = true;
+                return;
+            }
+
+            preview.src = URL.createObjectURL(file);
+            preview.hidden = false;
+        });
+    }
+});
+</script>
+{% endblock %}

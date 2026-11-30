@@ -1,0 +1,96 @@
+
+{% extends "base.html" %}
+{% block title %}Login | POSTORA{% endblock %}
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<section class="botanical-auth">
+    <div class="auth-visual">
+        <div class="auth-brand">
+            POSTORA<span>.</span>
+        </div>
+
+        <div class="auth-visual-copy">
+            <span class="eyebrow">YOUR CREATIVE SPACE</span>
+            <h1>Make every<br>post <em>matter.</em></h1>
+            <p>
+                Your ideas deserve a beautiful place to grow.
+                Plan, create and manage your social presence
+                with one thoughtful workspace.
+            </p>
+            <div class="visual-caption">
+                <span class="caption-line"></span>
+                <span>PLAN · CREATE · GROW</span>
+            </div>
+        </div>
+
+        <div class="leaf-branch branch-one">
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+        </div>
+        <div class="leaf-branch branch-two">
+            <span></span><span></span><span></span>
+            <span></span><span></span>
+        </div>
+
+        <div class="visual-bottom">
+            <span>POSTORA CREATIVE STUDIO</span>
+            <span>01 / 02</span>
+        </div>
+    </div>
+
+    <div class="auth-form-side">
+        <div class="auth-form-wrap">
+            <div class="mobile-auth-brand">POSTORA<span>.</span></div>
+
+            <span class="form-eyebrow">WELCOME BACK</span>
+            <h2>Good to see<br>you <em>again.</em></h2>
+            <p class="form-intro">
+                Sign in to pick up where your creativity left off.
+            </p>
+
+            <form method="POST" action="{{ url_for('login') }}">
+                <div class="auth-field">
+                    <label for="email">EMAIL ADDRESS</label>
+                    <div class="input-shell">
+                        <i class="fa-regular fa-envelope"></i>
+                        <input type="email" id="email" name="email"
+                               placeholder="you@example.com"
+                               required autocomplete="email">
+                    </div>
+                </div>
+
+                <div class="auth-field">
+                    <label for="password">PASSWORD</label>
+                    <div class="input-shell">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="password" name="password"
+                               placeholder="Enter your password"
+                               required autocomplete="current-password">
+                    </div>
+                </div>
+
+                <div class="auth-forgot">
+                    <a href="{{ url_for('forgot_password') }}">
+                        Forgot password?
+                    </a>
+                </div>
+
+                <button type="submit" class="botanical-submit">
+                    Sign In <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <div class="auth-switch">
+                New to POSTORA?
+                <a href="{{ url_for('register') }}">Create an account</a>
+            </div>
+
+            <a href="{{ url_for('home') }}" class="auth-back">
+                <i class="fa-solid fa-arrow-left"></i> Back to home
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,140 @@
+
+{% extends "base.html" %}
+{% block title %}Edit Post | POSTORA{% endblock %}
+
+{% block content %}
+<main class="workspace">
+
+    <section class="page-header">
+        <div>
+            <div class="page-eyebrow">REFINE YOUR CONTENT</div>
+            <h1>Edit Post</h1>
+            <p>Make changes to your content before sharing it with your audience.</p>
+        </div>
+
+        <a href="{{ url_for('content') }}" class="btn-outline-postora">
+            <i class="fa-solid fa-arrow-left"></i> Back to Content
+        </a>
+    </section>
+
+    <section class="form-card editor-card">
+        <div class="form-section-heading">
+            <span class="form-section-icon"><i class="fa-solid fa-pen-to-square"></i></span>
+            <div>
+                <h2>Update Post Details</h2>
+                <p>Editing: {{ post.title }}</p>
+            </div>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+
+            <div class="form-group">
+                <label for="title">POST TITLE *</label>
+                <input type="text" id="title" name="title"
+                       class="form-control" maxlength="200"
+                       value="{{ post.title }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="brand_id">SELECT BRAND *</label>
+                <select id="brand_id" name="brand_id" class="form-select" required>
+                    {% for brand in brands %}
+                    <option value="{{ brand.id }}"
+                        {% if brand.id == post.brand_id %}selected{% endif %}>
+                        {{ brand.brand_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>CHOOSE SOCIAL PLATFORM *</label>
+                <div class="platform-options">
+                    {% for platform in ['instagram', 'facebook', 'linkedin'] %}
+                    <label class="platform-option">
+                        <input type="radio" name="platform"
+                               value="{{ platform }}"
+                               {% if post.platform == platform %}checked{% endif %}
+                               required>
+                        <span>
+                            {% if platform == 'instagram' %}
+                                <i class="fa-brands fa-instagram"></i>
+                            {% elif platform == 'facebook' %}
+                                <i class="fa-brands fa-facebook"></i>
+                            {% else %}
+                                <i class="fa-brands fa-linkedin"></i>
+                            {% endif %}
+                            {{ platform|title }}
+                        </span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="caption">CAPTION *</label>
+                <textarea id="caption" name="caption"
+                          class="form-control caption-editor"
+                          rows="7" maxlength="5000"
+                          required>{{ post.caption }}</textarea>
+                <div class="character-count">
+                    <span id="captionCount">0</span> / 5000 characters
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="hashtags">HASHTAGS</label>
+                <textarea id="hashtags" name="hashtags"
+                          class="form-control" rows="2">{{ post.hashtags or '' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="status">POST STATUS</label>
+                <select name="status" id="status" class="form-select">
+                    {% for status in ['draft', 'pending', 'scheduled', 'published', 'rejected'] %}
+                    <option value="{{ status }}"
+                        {% if post.status == status %}selected{% endif %}>
+                        {{ status|replace('_', ' ')|title }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            {% if post.media %}
+            <div class="form-group">
+                <label>ATTACHED MEDIA</label>
+                <div class="existing-post-media">
+                    {% for item in post.media %}
+                    <img src="{{ url_for('static', filename='uploads/' + item.file_path) }}"
+                         alt="Attached post media">
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="form-actions">
+                <a href="{{ url_for('content') }}" class="btn-outline-postora">Cancel</a>
+                <button type="submit" class="btn-postora">
+                    <i class="fa-solid fa-floppy-disk"></i> Save Changes
+                </button>
+            </div>
+        </form>
+    </section>
+
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const caption = document.getElementById("caption");
+    const count = document.getElementById("captionCount");
+
+    if (caption && count) {
+        const updateCount = () => count.textContent = caption.value.length;
+        caption.addEventListener("input", updateCount);
+        updateCount();
+    }
+});
+</script>
+{% endblock %}

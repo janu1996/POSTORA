@@ -1,0 +1,164 @@
+
+{% extends "base.html" %}
+{% block title %}Dashboard | POSTORA{% endblock %}
+
+{% block content %}
+
+<main class="workspace">
+
+    <section class="dashboard-welcome">
+        <div>
+            <div class="dashboard-label">YOUR CREATIVE WORKSPACE</div>
+            <h1>Good Morning, {{ user.name }}! 👋</h1>
+            <p>Here's an overview of your social media content.</p>
+        </div>
+
+        <a href="{{ url_for('home') }}#features" class="secondary-btn">
+            Explore POSTORA
+        </a>
+    </section>
+
+    <section class="dashboard-stats">
+
+        <article class="dashboard-stat">
+            <div class="stat-icon stat-teal">
+                <i class="fa-solid fa-layer-group"></i>
+            </div>
+            <div>
+                <span>Total Brands</span>
+                <h2>{{ brands_count }}</h2>
+            </div>
+        </article>
+
+        <article class="dashboard-stat">
+            <div class="stat-icon stat-orange">
+                <i class="fa-solid fa-pen-to-square"></i>
+            </div>
+            <div>
+                <span>Total Posts</span>
+                <h2>{{ posts_count }}</h2>
+            </div>
+        </article>
+
+        <article class="dashboard-stat">
+            <div class="stat-icon stat-lavender">
+                <i class="fa-regular fa-file-lines"></i>
+            </div>
+            <div>
+                <span>Draft Posts</span>
+                <h2>{{ draft_count }}</h2>
+            </div>
+        </article>
+
+        <article class="dashboard-stat">
+            <div class="stat-icon stat-mint">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div>
+                <span>Published Posts</span>
+                <h2>{{ published_count }}</h2>
+            </div>
+        </article>
+
+    </section>
+
+    <section class="dashboard-main-grid">
+
+        <div class="dashboard-panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Recent Content</h2>
+                    <p>Your latest posts and drafts</p>
+                </div>
+            </div>
+
+            {% if recent_posts %}
+                <div class="recent-post-list">
+                    {% for post in recent_posts %}
+                        <article class="recent-post">
+                            <div class="recent-post-icon">
+                                <i class="fa-regular fa-file-lines"></i>
+                            </div>
+
+                            <div class="recent-post-info">
+                                <h3>{{ post.title }}</h3>
+                                <p>{{ post.platform }} · {{ post.status|title }}</p>
+                            </div>
+
+                            <span class="status-pill">
+                                {{ post.status|title }}
+                            </span>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-state-icon">
+                        <i class="fa-regular fa-folder-open"></i>
+                    </div>
+                    <h3>Your content journey starts here!</h3>
+                    <p>You haven't created any posts yet.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="dashboard-panel quick-panel">
+    <h2>Quick Overview</h2>
+    <p>Manage your content workflow from one place.</p>
+
+    <div class="quick-action">
+        <span class="quick-icon">
+            <i class="fa-solid fa-layer-group"></i>
+        </span>
+        <div class="quick-action-info">
+            <h3>Manage Brands</h3>
+            <p>Organize your brand identities.</p>
+            <a href="/brands" class="quick-btn">View Brands →</a>
+        </div>
+    </div>
+
+    <div class="quick-action">
+        <span class="quick-icon">
+            <i class="fa-solid fa-calendar-days"></i>
+        </span>
+        <div class="quick-action-info">
+            <h3>Content Calendar</h3>
+            <p>Plan your upcoming posts.</p>
+            <a href="/calendar" class="quick-btn">Open Calendar →</a>
+        </div>
+    </div>
+
+    <div class="quick-action">
+        <span class="quick-icon">
+            <i class="fa-solid fa-chart-line"></i>
+        </span>
+        <div class="quick-action-info">
+            <h3>Track Performance</h3>
+            <p>Review your content progress.</p>
+            <a href="/analytics" class="quick-btn">View Analytics →</a>
+        </div>
+    </div>
+</div>
+
+            <div class="quick-action">
+                <span class="quick-icon"><i class="fa-solid fa-chart-line"></i></span>
+                <div>
+                    <h3>Track Performance</h3>
+                    <p>Review your content progress.</p>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="dashboard-note">
+        <i class="fa-solid fa-lightbulb"></i>
+        <div>
+            <h3>Make Every Post Count</h3>
+            <p>Keep your ideas organized and build a consistent content strategy with POSTORA.</p>
+        </div>
+    </section>
+
+</main>
+
+{% endblock %}

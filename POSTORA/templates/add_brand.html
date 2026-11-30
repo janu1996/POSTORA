@@ -1,0 +1,144 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    {% if brand %}Edit Brand{% else %}Add Brand{% endif %} | POSTORA
+{% endblock %}
+
+{% block content %}
+<main class="workspace">
+
+    <section class="page-header">
+        <div>
+            <div class="page-eyebrow">BRAND IDENTITY</div>
+
+            <h1>
+                {% if brand %}Edit Your Brand{% else %}Create a Brand{% endif %}
+            </h1>
+
+            <p>
+                {% if brand %}
+                    Update your brand details and visual identity.
+                {% else %}
+                    Add a new brand to your POSTORA workspace.
+                {% endif %}
+            </p>
+        </div>
+
+        <a href="{{ url_for('brands') }}" class="btn-outline-postora">
+            <i class="fa-solid fa-arrow-left"></i> Back to Brands
+        </a>
+    </section>
+
+    <div class="brand-form-layout">
+
+        <section class="form-card">
+            <form method="POST"
+                  enctype="multipart/form-data"
+                  action="{% if brand %}{{ url_for('edit_brand', brand_id=brand.id) }}{% else %}{{ url_for('add_brand') }}{% endif %}">
+
+                <div class="form-section-heading">
+                    <span class="form-section-icon">
+                        <i class="fa-solid fa-building"></i>
+                    </span>
+                    <div>
+                        <h2>Brand Information</h2>
+                        <p>Tell us about your brand.</p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="brand_name">BRAND NAME *</label>
+                    <input
+                        type="text"
+                        id="brand_name"
+                        name="brand_name"
+                        class="form-control"
+                        placeholder="Enter your brand name"
+                        maxlength="120"
+                        value="{{ brand.brand_name if brand else '' }}"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">BRAND DESCRIPTION</label>
+                    <textarea
+                        id="description"
+                        name="description"
+                        class="form-control"
+                        rows="5"
+                        placeholder="Describe your brand, its vision and identity...">{{ brand.description if brand and brand.description else '' }}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="logo">BRAND LOGO</label>
+
+                    <div class="brand-upload-area">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <h3>Upload your brand logo</h3>
+                        <p>PNG, JPG, JPEG, WEBP or GIF · Maximum 10 MB</p>
+
+                        <input
+                            type="file"
+                            id="logo"
+                            name="logo"
+                            class="form-control"
+                            accept=".png,.jpg,.jpeg,.webp,.gif,image/*">
+                    </div>
+
+                    {% if brand and brand.logo %}
+                        <div class="current-logo">
+                            <span>Current logo</span>
+                            <img
+                                src="{{ url_for('static', filename='uploads/' + brand.logo) }}"
+                                alt="Current brand logo">
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-actions">
+                    <a href="{{ url_for('brands') }}"
+                       class="btn-outline-postora">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn-postora">
+                        {% if brand %}
+                            <i class="fa-solid fa-floppy-disk"></i> Save Changes
+                        {% else %}
+                            <i class="fa-solid fa-plus"></i> Create Brand
+                        {% endif %}
+                    </button>
+                </div>
+
+            </form>
+        </section>
+
+        <aside class="brand-guidance">
+            <div class="guidance-leaf">
+                <i class="fa-solid fa-leaf"></i>
+            </div>
+
+            <span class="page-eyebrow">A LITTLE INSPIRATION</span>
+            <h2>Every great brand has a story.</h2>
+            <p>
+                Give your brand a clear identity. Add its name,
+                describe what makes it special and upload a logo
+                that represents your vision.
+            </p>
+
+            <div class="guidance-divider"></div>
+
+            <div class="guidance-tip">
+                <i class="fa-solid fa-lightbulb"></i>
+                <div>
+                    <h3>Brand Tip</h3>
+                    <p>Keep your brand identity consistent across every social platform.</p>
+                </div>
+            </div>
+        </aside>
+
+    </div>
+
+</main>
+{% endblock %}

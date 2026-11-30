@@ -1,0 +1,114 @@
+
+{% extends "base.html" %}
+{% block title %}Create Account | POSTORA{% endblock %}
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<section class="botanical-auth register-layout">
+    <div class="auth-visual">
+        <div class="auth-brand">
+            POSTORA<span>.</span>
+        </div>
+
+        <div class="auth-visual-copy">
+            <span class="eyebrow">BEGIN SOMETHING BEAUTIFUL</span>
+            <h1>Your ideas.<br>Your voice.<br><em>Your growth.</em></h1>
+            <p>
+                Build your brand story, organize your content
+                and bring every creative idea to life.
+            </p>
+            <div class="visual-caption">
+                <span class="caption-line"></span>
+                <span>YOUR STORY STARTS HERE</span>
+            </div>
+        </div>
+
+        <div class="leaf-branch branch-one">
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+        </div>
+        <div class="leaf-branch branch-two">
+            <span></span><span></span><span></span>
+            <span></span><span></span>
+        </div>
+
+        <div class="visual-bottom">
+            <span>POSTORA CREATIVE STUDIO</span>
+            <span>02 / 02</span>
+        </div>
+    </div>
+
+    <div class="auth-form-side">
+        <div class="auth-form-wrap register-form-wrap">
+            <div class="mobile-auth-brand">POSTORA<span>.</span></div>
+
+            <span class="form-eyebrow">LET'S GET STARTED</span>
+            <h2>Create your<br><em>account.</em></h2>
+            <p class="form-intro">
+                A little space for all your big creative ideas.
+            </p>
+
+            <form method="POST" action="{{ url_for('register') }}">
+                <div class="auth-field">
+                    <label for="name">FULL NAME</label>
+                    <div class="input-shell">
+                        <i class="fa-regular fa-user"></i>
+                        <input type="text" id="name" name="name"
+                               placeholder="Your full name"
+                               required maxlength="100"
+                               autocomplete="name">
+                    </div>
+                </div>
+
+                <div class="auth-field">
+                    <label for="email">EMAIL ADDRESS</label>
+                    <div class="input-shell">
+                        <i class="fa-regular fa-envelope"></i>
+                        <input type="email" id="email" name="email"
+                               placeholder="you@example.com"
+                               required autocomplete="email">
+                    </div>
+                </div>
+
+                <div class="auth-field">
+                    <label for="password">PASSWORD</label>
+                    <div class="input-shell">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="password" name="password"
+                               placeholder="At least 8 characters"
+                               minlength="8" required
+                               autocomplete="new-password">
+                    </div>
+                </div>
+
+                <div class="auth-field">
+                    <label for="confirm_password">CONFIRM PASSWORD</label>
+                    <div class="input-shell">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <input type="password" id="confirm_password"
+                               name="confirm_password"
+                               placeholder="Enter password again"
+                               minlength="8" required
+                               autocomplete="new-password">
+                    </div>
+                </div>
+
+                <button type="submit" class="botanical-submit">
+                    Create My Account
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <div class="auth-switch">
+                Already have an account?
+                <a href="{{ url_for('login') }}">Sign in</a>
+            </div>
+
+            <a href="{{ url_for('home') }}" class="auth-back">
+                <i class="fa-solid fa-arrow-left"></i> Back to home
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
