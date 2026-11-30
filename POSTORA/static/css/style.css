@@ -3190,3 +3190,52 @@ body {
         flex-wrap: wrap;
     }
 }
+
+/* =========================================
+   POSTORA FORGOT & RESET PASSWORD PAGES
+   Matching Botanical Authentication Design
+========================================= */
+
+.reset-form-wrap {
+    max-width: 470px;
+}
+
+.reset-form-wrap .form-intro {
+    margin-bottom: 30px;
+}
+
+.reset-form-wrap .auth-field {
+    margin-bottom: 22px;
+}
+
+.reset-form-wrap .botanical-submit {
+    margin-top: 12px;
+}
+
+.reset-form-wrap .auth-back {
+    margin-top: 28px;
+}
+
+/* Password input spacing */
+
+.reset-form-wrap .input-shell input {
+    padding-right: 14px !important;
+}
+
+/* Mobile adjustments */
+
+@media (max-width: 680px) {
+
+    .reset-form-wrap {
+        max-width: 440px;
+    }
+
+    .reset-form-wrap h2 {
+        font-size: 39px;
+    }
+
+    .reset-form-wrap .form-intro {
+        margin-bottom: 25px;
+    }
+
+}

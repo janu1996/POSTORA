@@ -1,37 +1,57 @@
-
 import os
 import uuid
-from datetime import datetime
+import hashlib
+import secrets
+import smtplib
+
+from datetime import datetime, timedelta
+from email.message import EmailMessage
 from functools import wraps
 
 from flask import (
     Flask, render_template, request, redirect,
-    url_for, flash, session, abort, send_from_directory
+    url_for, flash, session, abort
 )
-from werkzeug.security import generate_password_hash, check_password_hash
+
+from werkzeug.security import (
+    generate_password_hash,
+    check_password_hash
+)
 from werkzeug.utils import secure_filename
 from sqlalchemy import func
 
 from config import Config
 from extensions import db
+
 from models import (
     User, Brand, Post, Media,
-    ContentCalendar, Approval, PostHistory
+    ContentCalendar, Approval, PostHistory,
+    PasswordResetToken
 )
+
 
 app = Flask(__name__)
 app.config.from_object(Config)
 
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 
-UPLOAD_FOLDER = os.path.join(app.root_path, "static", "uploads")
+UPLOAD_FOLDER = os.path.join(
+    app.root_path, "static", "uploads"
+)
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 
-ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp", "gif"}
+ALLOWED_EXTENSIONS = {
+    "png", "jpg", "jpeg", "webp", "gif"
+}
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
 db.init_app(app)
 
+
+# =====================================================
+# COMMON HELPERS
+# =====================================================
 
 def login_required(view):
     @wraps(view)
@@ -39,34 +59,43 @@ def login_required(view):
         if "user_id" not in session:
             flash("Please login to continue.", "warning")
             return redirect(url_for("login"))
+
         return view(*args, **kwargs)
+
     return wrapped
 
 
 def current_user():
-    user = db.session.get(User, session.get("user_id"))
+    user = db.session.get(
+        User, session.get("user_id")
+    )
+
     if not user:
         session.clear()
         abort(401)
+
     return user
 
 
 def allowed_file(filename):
     return (
         "." in filename
-        and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+        and filename.rsplit(".", 1)[1].lower()
+        in ALLOWED_EXTENSIONS
     )
 
 
 def owned_brand(brand_id):
     return Brand.query.filter_by(
-        id=brand_id, user_id=session["user_id"]
+        id=brand_id,
+        user_id=session["user_id"]
     ).first_or_404()
 
 
 def owned_post(post_id):
     return Post.query.filter_by(
-        id=post_id, user_id=session["user_id"]
+        id=post_id,
+        user_id=session["user_id"]
     ).first_or_404()
 
 
@@ -77,6 +106,7 @@ def log_history(action, details="", post_id=None):
         action=action,
         details=details
     )
+
     db.session.add(entry)
 
 
@@ -89,123 +119,272 @@ def save_upload(file, prefix="media"):
 
     original = secure_filename(file.filename)
     extension = original.rsplit(".", 1)[1].lower()
+
     filename = f"{prefix}_{uuid.uuid4().hex}.{extension}"
 
-    file.save(os.path.join(app.config["UPLOAD_FOLDER"], filename))
+    file.save(
+        os.path.join(
+            app.config["UPLOAD_FOLDER"],
+            filename
+        )
+    )
+
     return filename
 
 
 def remove_upload(filename):
     if not filename:
         return
-    path = os.path.join(app.config["UPLOAD_FOLDER"], filename)
+
+    path = os.path.join(
+        app.config["UPLOAD_FOLDER"],
+        filename
+    )
+
     if os.path.isfile(path):
         os.remove(path)
 
 
-# ---------------- HOME ----------------
+# =====================================================
+# EMAIL HELPER
+# =====================================================
+
+def send_reset_email(recipient_email, reset_url):
+
+    smtp_user = app.config.get("SMTP_USER")
+    smtp_password = app.config.get("SMTP_PASSWORD")
+
+    if not smtp_user or not smtp_password:
+        raise RuntimeError(
+            "SMTP credentials are not configured in .env"
+        )
+
+    message = EmailMessage()
+
+    message["Subject"] = "POSTORA - Password Reset"
+    message["From"] = (
+        app.config.get("MAIL_FROM") or smtp_user
+    )
+    message["To"] = recipient_email
+
+    message.set_content(
+        f"""Hello,
+
+We received a request to reset your POSTORA password.
+
+Use the link below to create a new password:
+
+{reset_url}
+
+This link expires in 5 minutes and can only be used once.
+
+If you did not request this reset, you can ignore this email.
+
+POSTORA Team
+"""
+    )
+
+    with smtplib.SMTP(
+        app.config.get("SMTP_HOST", "smtp.gmail.com"),
+        app.config.get("SMTP_PORT", 587),
+        timeout=20
+    ) as server:
+
+        server.starttls()
+        server.login(smtp_user, smtp_password)
+        server.send_message(message)
+
+
+# =====================================================
+# HOME
+# =====================================================
 
 @app.route("/")
 def home():
+
     if session.get("user_id"):
         return redirect(url_for("dashboard"))
+
     return render_template("index.html")
 
 
-# ---------------- REGISTER ----------------
+# =====================================================
+# REGISTER
+# =====================================================
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
+
     if request.method == "POST":
+
         name = request.form.get("name", "").strip()
-        email = request.form.get("email", "").strip().lower()
+        email = request.form.get(
+            "email", ""
+        ).strip().lower()
+
         password = request.form.get("password", "")
-        confirm = request.form.get("confirm_password", "")
+        confirm = request.form.get(
+            "confirm_password", ""
+        )
 
         if not all([name, email, password, confirm]):
-            flash("Please fill all fields.", "danger")
+
+            flash(
+                "Please fill all fields.",
+                "danger"
+            )
+
         elif password != confirm:
-            flash("Passwords do not match.", "danger")
+
+            flash(
+                "Passwords do not match.",
+                "danger"
+            )
+
         elif len(password) < 8:
-            flash("Password must contain at least 8 characters.", "danger")
+
+            flash(
+                "Password must contain at least 8 characters.",
+                "danger"
+            )
+
         elif User.query.filter_by(email=email).first():
-            flash("Email already registered.", "warning")
+
+            flash(
+                "Email already registered.",
+                "warning"
+            )
+
         else:
+
             user = User(
                 name=name,
                 email=email,
                 password_hash=generate_password_hash(password),
                 is_verified=True
             )
+
             db.session.add(user)
             db.session.commit()
-            flash("Account created successfully. Please login.", "success")
+
+            flash(
+                "Account created successfully. Please login.",
+                "success"
+            )
+
             return redirect(url_for("login"))
 
     return render_template("register.html")
 
 
-# ---------------- LOGIN ----------------
+# =====================================================
+# LOGIN
+# =====================================================
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
+
     if request.method == "POST":
-        email = request.form.get("email", "").strip().lower()
+
+        email = request.form.get(
+            "email", ""
+        ).strip().lower()
+
         password = request.form.get("password", "")
 
-        user = User.query.filter_by(email=email).first()
+        user = User.query.filter_by(
+            email=email
+        ).first()
 
-        if user and check_password_hash(user.password_hash, password):
+        if user and check_password_hash(
+            user.password_hash, password
+        ):
+
             if not user.is_verified:
-                flash("Please verify your email first.", "warning")
+
+                flash(
+                    "Please verify your email first.",
+                    "warning"
+                )
+
                 return redirect(url_for("login"))
 
             session.clear()
+
             session["user_id"] = user.id
             session["user_name"] = user.name
 
-            flash("Welcome back!", "success")
+            flash(
+                "Welcome back!",
+                "success"
+            )
+
             return redirect(url_for("dashboard"))
 
-        flash("Invalid email or password.", "danger")
+        flash(
+            "Invalid email or password.",
+            "danger"
+        )
 
     return render_template("login.html")
 
 
-# ---------------- LOGOUT ----------------
+# =====================================================
+# LOGOUT
+# =====================================================
 
 @app.route("/logout", methods=["POST"])
 @login_required
 def logout():
+
     session.clear()
-    flash("Logged out successfully.", "success")
+
+    flash(
+        "Logged out successfully.",
+        "success"
+    )
+
     return redirect(url_for("home"))
 
 
-# ---------------- DASHBOARD ----------------
+# =====================================================
+# DASHBOARD
+# =====================================================
 
 @app.route("/dashboard")
 @login_required
 def dashboard():
+
     user = current_user()
 
-    brands_count = Brand.query.filter_by(user_id=user.id).count()
-    posts_count = Post.query.filter_by(user_id=user.id).count()
-    draft_count = Post.query.filter_by(
-        user_id=user.id, status="draft"
+    brands_count = Brand.query.filter_by(
+        user_id=user.id
     ).count()
+
+    posts_count = Post.query.filter_by(
+        user_id=user.id
+    ).count()
+
+    draft_count = Post.query.filter_by(
+        user_id=user.id,
+        status="draft"
+    ).count()
+
     published_count = Post.query.filter_by(
-        user_id=user.id, status="published"
+        user_id=user.id,
+        status="published"
     ).count()
 
     scheduled_count = Post.query.filter_by(
-        user_id=user.id, status="scheduled"
+        user_id=user.id,
+        status="scheduled"
     ).count()
 
     recent_posts = (
         Post.query.filter_by(user_id=user.id)
         .order_by(Post.created_at.desc())
-        .limit(6).all()
+        .limit(6)
+        .all()
     )
 
     return render_template(
@@ -227,43 +406,83 @@ def dashboard():
 @app.route("/brands")
 @login_required
 def brands():
+
     items = Brand.query.filter_by(
         user_id=session["user_id"]
-    ).order_by(Brand.created_at.desc()).all()
+    ).order_by(
+        Brand.created_at.desc()
+    ).all()
 
-    return render_template("brands.html", brands=items)
+    return render_template(
+        "brands.html",
+        brands=items
+    )
 
 
 @app.route("/brands/add", methods=["GET", "POST"])
 @login_required
 def add_brand():
+
     if request.method == "POST":
-        name = request.form.get("brand_name", "").strip()
-        description = request.form.get("description", "").strip()
+
+        name = request.form.get(
+            "brand_name", ""
+        ).strip()
+
+        description = request.form.get(
+            "description", ""
+        ).strip()
+
         logo_file = request.files.get("logo")
 
         if not name:
-            flash("Brand name is required.", "danger")
+
+            flash(
+                "Brand name is required.",
+                "danger"
+            )
+
             return render_template("add_brand.html")
 
         try:
-            logo = save_upload(logo_file, "brand")
+
+            logo = save_upload(
+                logo_file, "brand"
+            )
+
             brand = Brand(
                 user_id=session["user_id"],
                 brand_name=name,
                 description=description,
                 logo=logo
             )
+
             db.session.add(brand)
             db.session.commit()
-            flash("Brand created successfully.", "success")
+
+            flash(
+                "Brand created successfully.",
+                "success"
+            )
+
             return redirect(url_for("brands"))
+
         except ValueError as error:
+
             flash(str(error), "danger")
+
         except Exception:
+
             db.session.rollback()
-            app.logger.exception("Brand creation failed")
-            flash("Could not create brand.", "danger")
+
+            app.logger.exception(
+                "Brand creation failed"
+            )
+
+            flash(
+                "Could not create brand.",
+                "danger"
+            )
 
     return render_template("add_brand.html")
 
@@ -271,50 +490,96 @@ def add_brand():
 @app.route("/brands/<int:brand_id>/edit", methods=["GET", "POST"])
 @login_required
 def edit_brand(brand_id):
+
     brand = owned_brand(brand_id)
 
     if request.method == "POST":
-        name = request.form.get("brand_name", "").strip()
+
+        name = request.form.get(
+            "brand_name", ""
+        ).strip()
+
         if not name:
-            flash("Brand name is required.", "danger")
-            return render_template("add_brand.html", brand=brand)
+
+            flash(
+                "Brand name is required.",
+                "danger"
+            )
+
+            return render_template(
+                "add_brand.html",
+                brand=brand
+            )
 
         brand.brand_name = name
-        brand.description = request.form.get("description", "").strip()
+
+        brand.description = request.form.get(
+            "description", ""
+        ).strip()
 
         file = request.files.get("logo")
+
         if file and file.filename:
+
             try:
-                new_logo = save_upload(file, "brand")
+
+                new_logo = save_upload(
+                    file, "brand"
+                )
+
                 remove_upload(brand.logo)
                 brand.logo = new_logo
+
             except ValueError as error:
+
                 flash(str(error), "danger")
-                return render_template("add_brand.html", brand=brand)
+
+                return render_template(
+                    "add_brand.html",
+                    brand=brand
+                )
 
         db.session.commit()
-        flash("Brand updated successfully.", "success")
+
+        flash(
+            "Brand updated successfully.",
+            "success"
+        )
+
         return redirect(url_for("brands"))
 
-    return render_template("add_brand.html", brand=brand)
+    return render_template(
+        "add_brand.html",
+        brand=brand
+    )
 
 
 @app.route("/brands/<int:brand_id>/delete", methods=["POST"])
 @login_required
 def delete_brand(brand_id):
+
     brand = owned_brand(brand_id)
 
     if brand.posts:
-        flash("This brand has posts. Delete or reassign those posts first.", "warning")
+
+        flash(
+            "This brand has posts. Delete or reassign those posts first.",
+            "warning"
+        )
+
         return redirect(url_for("brands"))
 
     remove_upload(brand.logo)
+
     db.session.delete(brand)
     db.session.commit()
 
-    flash("Brand deleted successfully.", "success")
-    return redirect(url_for("brands"))
+    flash(
+        "Brand deleted successfully.",
+        "success"
+    )
 
+    return redirect(url_for("brands"))
 
 # =====================================================
 # CONTENT STUDIO
@@ -323,43 +588,104 @@ def delete_brand(brand_id):
 @app.route("/content")
 @login_required
 def content():
+
     posts = Post.query.filter_by(
         user_id=session["user_id"]
-    ).order_by(Post.updated_at.desc()).all()
+    ).order_by(
+        Post.updated_at.desc()
+    ).all()
 
-    return render_template("content.html", posts=posts)
+    return render_template(
+        "content.html",
+        posts=posts
+    )
 
+
+# =====================================================
+# CREATE POST
+# =====================================================
 
 @app.route("/content/create", methods=["GET", "POST"])
 @login_required
 def create_post():
+
     brands = Brand.query.filter_by(
         user_id=session["user_id"]
-    ).order_by(Brand.brand_name).all()
+    ).order_by(
+        Brand.brand_name
+    ).all()
 
     if not brands:
-        flash("Create a brand before creating posts.", "warning")
+
+        flash(
+            "Create a brand before creating posts.",
+            "warning"
+        )
+
         return redirect(url_for("add_brand"))
 
     if request.method == "POST":
-        title = request.form.get("title", "").strip()
-        caption = request.form.get("caption", "").strip()
-        hashtags = request.form.get("hashtags", "").strip()
-        platform = request.form.get("platform", "").strip().lower()
-        brand_id = request.form.get("brand_id", type=int)
-        status = request.form.get("status", "draft")
+
+        title = request.form.get(
+            "title", ""
+        ).strip()
+
+        caption = request.form.get(
+            "caption", ""
+        ).strip()
+
+        hashtags = request.form.get(
+            "hashtags", ""
+        ).strip()
+
+        platform = request.form.get(
+            "platform", ""
+        ).strip().lower()
+
+        brand_id = request.form.get(
+            "brand_id", type=int
+        )
+
+        status = request.form.get(
+            "status", "draft"
+        )
 
         brand = Brand.query.filter_by(
-            id=brand_id, user_id=session["user_id"]
+            id=brand_id,
+            user_id=session["user_id"]
         ).first()
 
         if not title or not caption or not brand:
-            flash("Complete all required fields and select a valid brand.", "danger")
-        elif platform not in {"instagram", "facebook", "linkedin"}:
-            flash("Select a valid social platform.", "danger")
-        elif status not in {"draft", "pending", "published"}:
-            flash("Invalid post status.", "danger")
+
+            flash(
+                "Complete all required fields and select a valid brand.",
+                "danger"
+            )
+
+        elif platform not in {
+            "instagram",
+            "facebook",
+            "linkedin"
+        }:
+
+            flash(
+                "Select a valid social platform.",
+                "danger"
+            )
+
+        elif status not in {
+            "draft",
+            "pending",
+            "published"
+        }:
+
+            flash(
+                "Invalid post status.",
+                "danger"
+            )
+
         else:
+
             post = Post(
                 user_id=session["user_id"],
                 brand_id=brand.id,
@@ -369,90 +695,207 @@ def create_post():
                 platform=platform,
                 status=status
             )
+
             db.session.add(post)
             db.session.flush()
-            log_history("Post created", title, post.id)
+
+            log_history(
+                "Post created",
+                title,
+                post.id
+            )
 
             upload = request.files.get("media_file")
+
             if upload and upload.filename:
+
                 try:
-                    filename = save_upload(upload, "post")
+
+                    filename = save_upload(
+                        upload,
+                        "post"
+                    )
+
                     media = Media(
                         user_id=session["user_id"],
                         brand_id=brand.id,
                         post_id=post.id,
-                        file_name=upload.filename,
+                        file_name=secure_filename(upload.filename),
                         file_path=filename
                     )
+
                     db.session.add(media)
+
                 except ValueError as error:
+
                     db.session.rollback()
-                    flash(str(error), "danger")
-                    return redirect(url_for("create_post"))
+
+                    flash(
+                        str(error),
+                        "danger"
+                    )
+
+                    return redirect(
+                        url_for("create_post")
+                    )
 
             db.session.commit()
-            flash("Post created successfully.", "success")
-            return redirect(url_for("content"))
 
-    return render_template("create_post.html", brands=brands, post=None)
+            flash(
+                "Post created successfully.",
+                "success"
+            )
 
+            return redirect(
+                url_for("content")
+            )
+
+    return render_template(
+        "create_post.html",
+        brands=brands,
+        post=None
+    )
+
+
+# =====================================================
+# EDIT POST
+# =====================================================
 
 @app.route("/content/<int:post_id>/edit", methods=["GET", "POST"])
 @login_required
 def edit_post(post_id):
+
     post = owned_post(post_id)
-    brands = Brand.query.filter_by(user_id=session["user_id"]).all()
+
+    brands = Brand.query.filter_by(
+        user_id=session["user_id"]
+    ).all()
 
     if request.method == "POST":
-        brand_id = request.form.get("brand_id", type=int)
+
+        brand_id = request.form.get(
+            "brand_id", type=int
+        )
+
         brand = Brand.query.filter_by(
-            id=brand_id, user_id=session["user_id"]
+            id=brand_id,
+            user_id=session["user_id"]
         ).first()
 
-        title = request.form.get("title", "").strip()
-        caption = request.form.get("caption", "").strip()
-        platform = request.form.get("platform", "").lower()
-        status = request.form.get("status", "draft")
+        title = request.form.get(
+            "title", ""
+        ).strip()
+
+        caption = request.form.get(
+            "caption", ""
+        ).strip()
+
+        platform = request.form.get(
+            "platform", ""
+        ).strip().lower()
+
+        status = request.form.get(
+            "status", "draft"
+        )
 
         if not title or not caption or not brand:
-            flash("Please complete all required fields.", "danger")
-        elif platform not in {"instagram", "facebook", "linkedin"}:
-            flash("Invalid platform.", "danger")
-        elif status not in {"draft", "pending", "published", "scheduled", "rejected"}:
-            flash("Invalid status.", "danger")
+
+            flash(
+                "Please complete all required fields.",
+                "danger"
+            )
+
+        elif platform not in {
+            "instagram",
+            "facebook",
+            "linkedin"
+        }:
+
+            flash(
+                "Invalid platform.",
+                "danger"
+            )
+
+        elif status not in {
+            "draft",
+            "pending",
+            "published",
+            "scheduled",
+            "rejected"
+        }:
+
+            flash(
+                "Invalid status.",
+                "danger"
+            )
+
         else:
+
             post.title = title
             post.caption = caption
-            post.hashtags = request.form.get("hashtags", "").strip()
+
+            post.hashtags = request.form.get(
+                "hashtags", ""
+            ).strip()
+
             post.platform = platform
             post.status = status
             post.brand_id = brand.id
 
-            log_history("Post updated", title, post.id)
+            log_history(
+                "Post updated",
+                title,
+                post.id
+            )
+
             db.session.commit()
 
-            flash("Post updated successfully.", "success")
-            return redirect(url_for("content"))
+            flash(
+                "Post updated successfully.",
+                "success"
+            )
+
+            return redirect(
+                url_for("content")
+            )
 
     return render_template(
-        "edit_post.html", post=post, brands=brands
+        "edit_post.html",
+        post=post,
+        brands=brands
     )
 
+
+# =====================================================
+# DELETE POST
+# =====================================================
 
 @app.route("/content/<int:post_id>/delete", methods=["POST"])
 @login_required
 def delete_post(post_id):
+
     post = owned_post(post_id)
 
     for media in post.media:
         remove_upload(media.file_path)
 
-    log_history("Post deleted", post.title, None)
+    log_history(
+        "Post deleted",
+        post.title,
+        None
+    )
+
     db.session.delete(post)
     db.session.commit()
 
-    flash("Post deleted successfully.", "success")
-    return redirect(url_for("content"))
+    flash(
+        "Post deleted successfully.",
+        "success"
+    )
+
+    return redirect(
+        url_for("content")
+    )
 
 
 # =====================================================
@@ -462,64 +905,119 @@ def delete_post(post_id):
 @app.route("/media", methods=["GET", "POST"])
 @login_required
 def media_library():
+
     user_id = session["user_id"]
 
     if request.method == "POST":
+
         file = request.files.get("media_file")
-        brand_id = request.form.get("brand_id", type=int)
+
+        brand_id = request.form.get(
+            "brand_id", type=int
+        )
 
         if not file or not file.filename:
-            flash("Choose a file to upload.", "danger")
+
+            flash(
+                "Choose a file to upload.",
+                "danger"
+            )
+
         else:
+
             brand = None
+
             if brand_id:
+
                 brand = Brand.query.filter_by(
-                    id=brand_id, user_id=user_id
+                    id=brand_id,
+                    user_id=user_id
                 ).first()
 
             if brand_id and not brand:
-                flash("Invalid brand selection.", "danger")
-                return redirect(url_for("media_library"))
+
+                flash(
+                    "Invalid brand selection.",
+                    "danger"
+                )
+
+                return redirect(
+                    url_for("media_library")
+                )
 
             try:
+
                 filename = save_upload(file)
+
                 item = Media(
                     user_id=user_id,
                     brand_id=brand.id if brand else None,
-                    file_name=file.filename,
+                    file_name=secure_filename(file.filename),
                     file_path=filename
                 )
+
                 db.session.add(item)
                 db.session.commit()
-                flash("Media uploaded successfully.", "success")
-                return redirect(url_for("media_library"))
+
+                flash(
+                    "Media uploaded successfully.",
+                    "success"
+                )
+
+                return redirect(
+                    url_for("media_library")
+                )
+
             except ValueError as error:
-                flash(str(error), "danger")
+
+                flash(
+                    str(error),
+                    "danger"
+                )
 
     media_items = Media.query.filter_by(
         user_id=user_id
-    ).order_by(Media.uploaded_at.desc()).all()
+    ).order_by(
+        Media.uploaded_at.desc()
+    ).all()
 
-    brands_list = Brand.query.filter_by(user_id=user_id).all()
+    brands_list = Brand.query.filter_by(
+        user_id=user_id
+    ).all()
 
     return render_template(
-        "media.html", media_items=media_items, brands=brands_list
+        "media.html",
+        media_items=media_items,
+        brands=brands_list
     )
 
+
+# =====================================================
+# DELETE MEDIA
+# =====================================================
 
 @app.route("/media/<int:media_id>/delete", methods=["POST"])
 @login_required
 def delete_media(media_id):
+
     item = Media.query.filter_by(
-        id=media_id, user_id=session["user_id"]
+        id=media_id,
+        user_id=session["user_id"]
     ).first_or_404()
 
     remove_upload(item.file_path)
+
     db.session.delete(item)
     db.session.commit()
 
-    flash("Media deleted successfully.", "success")
-    return redirect(url_for("media_library"))
+    flash(
+        "Media deleted successfully.",
+        "success"
+    )
+
+    return redirect(
+        url_for("media_library")
+    )
 
 
 # =====================================================
@@ -529,61 +1027,120 @@ def delete_media(media_id):
 @app.route("/calendar", methods=["GET", "POST"])
 @login_required
 def calendar():
+
     user_id = session["user_id"]
 
     if request.method == "POST":
-        post_id = request.form.get("post_id", type=int)
-        scheduled_value = request.form.get("scheduled_at", "")
+
+        post_id = request.form.get(
+            "post_id", type=int
+        )
+
+        scheduled_value = request.form.get(
+            "scheduled_at", ""
+        )
 
         post = Post.query.filter_by(
-            id=post_id, user_id=user_id
+            id=post_id,
+            user_id=user_id
         ).first()
 
         if not post or not scheduled_value:
-            flash("Select a valid post and schedule date.", "danger")
-            return redirect(url_for("calendar"))
+
+            flash(
+                "Select a valid post and schedule date.",
+                "danger"
+            )
+
+            return redirect(
+                url_for("calendar")
+            )
 
         try:
-            scheduled_at = datetime.fromisoformat(scheduled_value)
-            if scheduled_at <= datetime.now():
-                flash("Choose a future date and time.", "warning")
-                return redirect(url_for("calendar"))
 
-            entry = ContentCalendar.query.filter_by(post_id=post.id).first()
+            scheduled_at = datetime.fromisoformat(
+                scheduled_value
+            )
+
+            if scheduled_at <= datetime.now():
+
+                flash(
+                    "Choose a future date and time.",
+                    "warning"
+                )
+
+                return redirect(
+                    url_for("calendar")
+                )
+
+            entry = ContentCalendar.query.filter_by(
+                post_id=post.id
+            ).first()
 
             if entry:
+
                 entry.scheduled_at = scheduled_at
                 entry.platform = post.platform
                 entry.status = "scheduled"
+
             else:
+
                 entry = ContentCalendar(
                     post_id=post.id,
                     platform=post.platform,
                     scheduled_at=scheduled_at,
                     status="scheduled"
                 )
+
                 db.session.add(entry)
 
             post.status = "scheduled"
-            log_history("Post scheduled", scheduled_at.strftime("%d %b %Y %I:%M %p"), post.id)
+
+            log_history(
+                "Post scheduled",
+                scheduled_at.strftime(
+                    "%d %b %Y %I:%M %p"
+                ),
+                post.id
+            )
+
             db.session.commit()
 
-            flash("Post scheduled successfully.", "success")
-            return redirect(url_for("calendar"))
+            flash(
+                "Post scheduled successfully.",
+                "success"
+            )
+
+            return redirect(
+                url_for("calendar")
+            )
 
         except ValueError:
-            flash("Invalid date format.", "danger")
+
+            flash(
+                "Invalid date format.",
+                "danger"
+            )
 
     entries = (
         ContentCalendar.query.join(Post)
         .filter(Post.user_id == user_id)
-        .order_by(ContentCalendar.scheduled_at.asc()).all()
+        .order_by(
+            ContentCalendar.scheduled_at.asc()
+        )
+        .all()
     )
 
     available_posts = Post.query.filter(
         Post.user_id == user_id,
-        Post.status.in_(["draft", "pending", "scheduled"])
-    ).order_by(Post.title).all()
+        Post.status.in_([
+            "draft",
+            "pending",
+            "scheduled"
+        ])
+    ).order_by(
+        Post.title
+    ).all()
 
     return render_template(
         "calendar.html",
@@ -592,23 +1149,36 @@ def calendar():
     )
 
 
+# =====================================================
+# DELETE SCHEDULE
+# =====================================================
+
 @app.route("/calendar/<int:entry_id>/delete", methods=["POST"])
 @login_required
 def delete_schedule(entry_id):
+
     entry = (
         ContentCalendar.query.join(Post)
         .filter(
             ContentCalendar.id == entry_id,
             Post.user_id == session["user_id"]
-        ).first_or_404()
+        )
+        .first_or_404()
     )
 
     entry.post.status = "draft"
+
     db.session.delete(entry)
     db.session.commit()
 
-    flash("Schedule removed.", "success")
-    return redirect(url_for("calendar"))
+    flash(
+        "Schedule removed.",
+        "success"
+    )
+
+    return redirect(
+        url_for("calendar")
+    )
 
 
 # =====================================================
@@ -618,63 +1188,117 @@ def delete_schedule(entry_id):
 @app.route("/approvals")
 @login_required
 def approvals():
+
     items = (
         Approval.query.join(Post)
-        .filter(Post.user_id == session["user_id"])
-        .order_by(Approval.reviewed_at.desc(), Approval.id.desc()).all()
+        .filter(
+            Post.user_id == session["user_id"]
+        )
+        .order_by(
+            Approval.reviewed_at.desc(),
+            Approval.id.desc()
+        )
+        .all()
     )
-    return render_template("approvals.html", approvals=items)
 
+    return render_template(
+        "approvals.html",
+        approvals=items
+    )
+
+
+# =====================================================
+# SUBMIT FOR APPROVAL
+# =====================================================
 
 @app.route("/approvals/submit/<int:post_id>", methods=["POST"])
 @login_required
 def submit_approval(post_id):
+
     post = owned_post(post_id)
 
-    approval = Approval.query.filter_by(post_id=post.id).first()
+    approval = Approval.query.filter_by(
+        post_id=post.id
+    ).first()
 
     if approval:
+
         approval.status = "pending"
         approval.feedback = None
         approval.reviewed_at = None
+
     else:
+
         approval = Approval(
             post_id=post.id,
             reviewer_id=session["user_id"],
             status="pending"
         )
+
         db.session.add(approval)
 
     post.status = "pending"
-    log_history("Submitted for approval", post.title, post.id)
+
+    log_history(
+        "Submitted for approval",
+        post.title,
+        post.id
+    )
+
     db.session.commit()
 
-    flash("Post submitted for approval.", "success")
-    return redirect(url_for("approvals"))
+    flash(
+        "Post submitted for approval.",
+        "success"
+    )
 
+    return redirect(
+        url_for("approvals")
+    )
+
+
+# =====================================================
+# REVIEW APPROVAL
+# =====================================================
 
 @app.route("/approvals/<int:approval_id>/review", methods=["POST"])
 @login_required
 def review_approval(approval_id):
+
     approval = (
         Approval.query.join(Post)
         .filter(
             Approval.id == approval_id,
             Post.user_id == session["user_id"]
-        ).first_or_404()
+        )
+        .first_or_404()
     )
 
     action = request.form.get("action")
-    feedback = request.form.get("feedback", "").strip()
 
-    if action not in {"approved", "rejected"}:
-        flash("Invalid approval action.", "danger")
-        return redirect(url_for("approvals"))
+    feedback = request.form.get(
+        "feedback", ""
+    ).strip()
+
+    if action not in {
+        "approved",
+        "rejected"
+    }:
+
+        flash(
+            "Invalid approval action.",
+            "danger"
+        )
+
+        return redirect(
+            url_for("approvals")
+        )
 
     approval.status = action
     approval.feedback = feedback
     approval.reviewed_at = datetime.utcnow()
     approval.reviewer_id = session["user_id"]
+
     approval.post.status = action
 
     log_history(
@@ -682,11 +1306,17 @@ def review_approval(approval_id):
         feedback or approval.post.title,
         approval.post.id
     )
+
     db.session.commit()
 
-    flash(f"Post {action} successfully.", "success")
-    return redirect(url_for("approvals"))
+    flash(
+        f"Post {action} successfully.",
+        "success"
+    )
 
+    return redirect(
+        url_for("approvals")
+    )
 
 # =====================================================
 # HISTORY
@@ -695,11 +1325,17 @@ def review_approval(approval_id):
 @app.route("/history")
 @login_required
 def history():
+
     entries = PostHistory.query.filter_by(
         user_id=session["user_id"]
-    ).order_by(PostHistory.created_at.desc()).all()
+    ).order_by(
+        PostHistory.created_at.desc()
+    ).all()
 
-    return render_template("history.html", history=entries)
+    return render_template(
+        "history.html",
+        history=entries
+    )
 
 
 # =====================================================
@@ -709,27 +1345,56 @@ def history():
 @app.route("/analytics")
 @login_required
 def analytics():
+
     user_id = session["user_id"]
 
-    total_posts = Post.query.filter_by(user_id=user_id).count()
+    total_posts = Post.query.filter_by(
+        user_id=user_id
+    ).count()
 
     statuses = (
-        db.session.query(Post.status, func.count(Post.id))
+        db.session.query(
+            Post.status,
+            func.count(Post.id)
+        )
         .filter(Post.user_id == user_id)
-        .group_by(Post.status).all()
+        .group_by(Post.status)
+        .all()
     )
 
     platforms = (
-        db.session.query(Post.platform, func.count(Post.id))
+        db.session.query(
+            Post.platform,
+            func.count(Post.id)
+        )
         .filter(Post.user_id == user_id)
-        .group_by(Post.platform).all()
+        .group_by(Post.platform)
+        .all()
     )
 
-    brands_count = Brand.query.filter_by(user_id=user_id).count()
-    media_count = Media.query.filter_by(user_id=user_id).count()
+    brands_count = Brand.query.filter_by(
+        user_id=user_id
+    ).count()
 
-    status_data = [{"label": label.title(), "count": count} for label, count in statuses]
-    platform_data = [{"label": label.title(), "count": count} for label, count in platforms]
+    media_count = Media.query.filter_by(
+        user_id=user_id
+    ).count()
+
+    status_data = [
+        {
+            "label": label.title(),
+            "count": count
+        }
+        for label, count in statuses
+    ]
+
+    platform_data = [
+        {
+            "label": label.title(),
+            "count": count
+        }
+        for label, count in platforms
+    ]
 
     return render_template(
         "analytics.html",
@@ -748,41 +1413,100 @@ def analytics():
 @app.route("/profile", methods=["GET", "POST"])
 @login_required
 def profile():
+
     user = current_user()
 
     if request.method == "POST":
-        name = request.form.get("name", "").strip()
-        email = request.form.get("email", "").strip().lower()
-        current_password = request.form.get("current_password", "")
-        new_password = request.form.get("new_password", "")
-        confirm_password = request.form.get("confirm_password", "")
+
+        name = request.form.get(
+            "name", ""
+        ).strip()
+
+        email = request.form.get(
+            "email", ""
+        ).strip().lower()
+
+        current_password = request.form.get(
+            "current_password", ""
+        )
+
+        new_password = request.form.get(
+            "new_password", ""
+        )
+
+        confirm_password = request.form.get(
+            "confirm_password", ""
+        )
 
         if not name or not email:
-            flash("Name and email are required.", "danger")
-        elif email != user.email and User.query.filter_by(email=email).first():
-            flash("That email is already in use.", "danger")
-        elif new_password and not check_password_hash(
-            user.password_hash, current_password
+
+            flash(
+                "Name and email are required.",
+                "danger"
+            )
+
+        elif (
+            email != user.email
+            and User.query.filter_by(email=email).first()
         ):
-            flash("Current password is incorrect.", "danger")
+
+            flash(
+                "That email is already in use.",
+                "danger"
+            )
+
+        elif new_password and not check_password_hash(
+            user.password_hash,
+            current_password
+        ):
+
+            flash(
+                "Current password is incorrect.",
+                "danger"
+            )
+
         elif new_password and len(new_password) < 8:
-            flash("New password must contain at least 8 characters.", "danger")
+
+            flash(
+                "New password must contain at least 8 characters.",
+                "danger"
+            )
+
         elif new_password and new_password != confirm_password:
-            flash("New passwords do not match.", "danger")
+
+            flash(
+                "New passwords do not match.",
+                "danger"
+            )
+
         else:
+
             user.name = name
             user.email = email
 
             if new_password:
-                user.password_hash = generate_password_hash(new_password)
+
+                user.password_hash = generate_password_hash(
+                    new_password
+                )
 
             session["user_name"] = name
+
             db.session.commit()
 
-            flash("Profile updated successfully.", "success")
-            return redirect(url_for("profile"))
+            flash(
+                "Profile updated successfully.",
+                "success"
+            )
 
-    return render_template("profile.html", user=user)
+            return redirect(
+                url_for("profile")
+            )
+
+    return render_template(
+        "profile.html",
+        user=user
+    )
 
 
 # =====================================================
@@ -791,18 +1515,250 @@ def profile():
 
 @app.route("/health/db")
 def database_check():
+
     try:
-        db.session.execute(db.text("SELECT 1"))
-        return "POSTORA Database Connected Successfully!"
+
+        db.session.execute(
+            db.text("SELECT 1")
+        )
+
+        return (
+            "POSTORA Database Connected Successfully!"
+        )
+
     except Exception:
-        app.logger.exception("Database connection failed")
+
+        app.logger.exception(
+            "Database connection failed"
+        )
+
         return "Database connection failed.", 500
 
 
-@app.route("/forgot-password")
+# =====================================================
+# FORGOT PASSWORD
+# =====================================================
+
+@app.route(
+    "/forgot-password",
+    methods=["GET", "POST"]
+)
 def forgot_password():
-    flash("Password reset feature will be available soon.", "info")
-    return redirect(url_for("login"))
+
+    if request.method == "POST":
+
+        email = request.form.get(
+            "email", ""
+        ).strip().lower()
+
+        user = User.query.filter_by(
+            email=email
+        ).first()
+
+        generic_message = (
+            "If an account exists for that email, "
+            "a password reset link will be sent."
+        )
+
+        if user:
+
+            now = datetime.utcnow()
+
+            # Invalidate previous unused reset tokens.
+
+            previous_tokens = (
+                PasswordResetToken.query.filter_by(
+                    user_id=user.id,
+                    used_at=None
+                ).all()
+            )
+
+            for old_token in previous_tokens:
+
+                old_token.used_at = now
+
+            # Generate secure random token.
+
+            raw_token = secrets.token_urlsafe(32)
+
+            token_hash = hashlib.sha256(
+                raw_token.encode("utf-8")
+            ).hexdigest()
+
+            reset_record = PasswordResetToken(
+                user_id=user.id,
+                token_hash=token_hash,
+                expires_at=now + timedelta(
+                    seconds=app.config.get(
+                        "RESET_TTL_SECONDS",
+                        300
+                    )
+                )
+            )
+
+            db.session.add(reset_record)
+            db.session.commit()
+
+            reset_url = url_for(
+                "reset_password",
+                token=raw_token,
+                _external=True
+            )
+
+            try:
+
+                send_reset_email(
+                    user.email,
+                    reset_url
+                )
+
+            except Exception:
+
+                app.logger.exception(
+                    "Password reset email could not be sent"
+                )
+
+                reset_record.used_at = datetime.utcnow()
+
+                db.session.commit()
+
+        flash(
+            generic_message,
+            "info"
+        )
+
+        return redirect(
+            url_for("login")
+        )
+
+    return render_template(
+        "forgot_password.html"
+    )
+
+
+# =====================================================
+# RESET PASSWORD
+# =====================================================
+
+@app.route(
+    "/reset-password/<token>",
+    methods=["GET", "POST"]
+)
+def reset_password(token):
+
+    token_hash = hashlib.sha256(
+        token.encode("utf-8")
+    ).hexdigest()
+
+    reset_record = (
+        PasswordResetToken.query.filter_by(
+            token_hash=token_hash
+        ).first()
+    )
+
+    now = datetime.utcnow()
+
+    # Validate reset token.
+
+    if (
+        reset_record is None
+        or reset_record.used_at is not None
+        or reset_record.expires_at <= now
+    ):
+
+        flash(
+            "This password reset link is invalid or has expired.",
+            "danger"
+        )
+
+        return redirect(
+            url_for("forgot_password")
+        )
+
+    if request.method == "POST":
+
+        password = request.form.get(
+            "password", ""
+        )
+
+        confirm_password = request.form.get(
+            "confirm_password", ""
+        )
+
+        if len(password) < 8:
+
+            flash(
+                "Password must contain at least 8 characters.",
+                "danger"
+            )
+
+        elif password != confirm_password:
+
+            flash(
+                "Passwords do not match.",
+                "danger"
+            )
+
+        else:
+
+            user = db.session.get(
+                User,
+                reset_record.user_id
+            )
+
+            if user is None:
+
+                flash(
+                    "Invalid password reset request.",
+                    "danger"
+                )
+
+                return redirect(
+                    url_for("forgot_password")
+                )
+
+            # Update password securely.
+
+            user.password_hash = generate_password_hash(
+                password
+            )
+
+            # Mark current token as used.
+
+            reset_record.used_at = datetime.utcnow()
+
+            # Invalidate all other outstanding tokens.
+
+            other_tokens = PasswordResetToken.query.filter(
+                PasswordResetToken.user_id == user.id,
+                PasswordResetToken.id != reset_record.id,
+                PasswordResetToken.used_at.is_(None)
+            ).all()
+
+            for item in other_tokens:
+
+                item.used_at = datetime.utcnow()
+
+            db.session.commit()
+
+            flash(
+                "Password reset successfully. Please login with your new password.",
+                "success"
+            )
+
+            return redirect(
+                url_for("login")
+            )
+
+    return render_template(
+        "reset_password.html"
+    )
+
+
+# =====================================================
+# RUN APPLICATION
+# =====================================================
 
 if __name__ == "__main__":
+
     app.run(debug=True)
