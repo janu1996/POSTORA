@@ -1,0 +1,246 @@
+
+{% extends "base.html" %}
+
+{% block title %}Content Calendar | POSTORA{% endblock %}
+
+{% block content %}
+<section class="workspace calendar-workspace">
+
+    <!-- Page Heading -->
+    <div class="page-heading calendar-page-heading">
+        <div>
+            <span class="calendar-eyebrow">PLAN YOUR PRESENCE</span>
+            <h1>Content Calendar</h1>
+            <p>Organize your content and stay consistent across platforms.</p>
+        </div>
+
+        <div class="calendar-total-card">
+            <span class="calendar-total-number">{{ entries|length }}</span>
+            <span class="calendar-total-label">Scheduled posts</span>
+        </div>
+    </div>
+
+    <!-- Schedule Form -->
+    <div class="calendar-schedule-card">
+
+        <div class="calendar-section-heading">
+            <div class="calendar-heading-icon">
+                <i class="fa-regular fa-calendar-plus"></i>
+            </div>
+
+            <div>
+                <h2>Schedule a Post</h2>
+                <p>Choose your content and set its publishing date.</p>
+            </div>
+        </div>
+
+        {% if available_posts %}
+
+        <form method="POST"
+              action="{{ url_for('calendar') }}"
+              class="calendar-schedule-form">
+
+            <div class="calendar-form-grid">
+
+                <div class="calendar-field calendar-post-field">
+                    <label for="post_id">Select Content</label>
+
+                    <select name="post_id" id="post_id" required>
+                        <option value="">Choose a post</option>
+
+                        {% for post in available_posts %}
+                        <option value="{{ post.id }}">
+                            {{ post.title }} — {{ post.platform|title }}
+                            {% if post.status == 'scheduled' %}(Reschedule){% endif %}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="calendar-field">
+                    <label for="scheduled_at">Schedule Date & Time</label>
+
+                    <input type="datetime-local"
+                           name="scheduled_at"
+                           id="scheduled_at"
+                           required>
+                </div>
+
+                <div class="calendar-submit-field">
+                    <button type="submit" class="btn-postora calendar-submit-btn">
+                        <i class="fa-regular fa-calendar-check"></i>
+                        Schedule Post
+                    </button>
+                </div>
+
+            </div>
+
+            <div class="calendar-form-note">
+                <i class="fa-solid fa-circle-info"></i>
+                Only your draft, pending and scheduled posts are available here.
+            </div>
+
+        </form>
+
+        {% else %}
+
+        <div class="calendar-no-posts">
+            <i class="fa-regular fa-file-lines"></i>
+            <div>
+                <h3>No content available to schedule</h3>
+                <p>Create a post in Content Studio first. Then you can schedule it here.</p>
+                <a href="{{ url_for('create_post') }}" class="btn-postora">
+                    <i class="fa-solid fa-plus"></i>
+                    Create New Post
+                </a>
+            </div>
+        </div>
+
+        {% endif %}
+    </div>
+
+    <!-- Scheduled Posts -->
+    <div class="calendar-list-heading">
+        <div>
+            <h2>Upcoming Schedule</h2>
+            <p>All your planned content in chronological order.</p>
+        </div>
+
+        <span class="calendar-list-count">
+            {{ entries|length }} {{ 'item' if entries|length == 1 else 'items' }}
+        </span>
+    </div>
+
+    {% if entries %}
+
+    <div class="calendar-schedule-list">
+
+        {% for entry in entries %}
+        <article class="calendar-schedule-item">
+
+            <div class="calendar-date-block">
+                <span class="calendar-date-month">
+                    {{ entry.scheduled_at.strftime('%b') }}
+                </span>
+
+                <strong>
+                    {{ entry.scheduled_at.strftime('%d') }}
+                </strong>
+
+                <span class="calendar-date-weekday">
+                    {{ entry.scheduled_at.strftime('%a') }}
+                </span>
+            </div>
+
+            <div class="calendar-schedule-details">
+
+                <div class="calendar-schedule-title-row">
+                    <h3>{{ entry.post.title }}</h3>
+
+                    <span class="calendar-status">
+                        {{ entry.status|title }}
+                    </span>
+                </div>
+
+                <p class="calendar-schedule-caption">
+                    {{ entry.post.caption|truncate(130) }}
+                </p>
+
+                <div class="calendar-schedule-meta">
+
+                    <span>
+                        <i class="fa-regular fa-clock"></i>
+                        {{ entry.scheduled_at.strftime('%I:%M %p') }}
+                    </span>
+
+                    <span>
+                        {% if entry.platform == 'instagram' %}
+                            <i class="fa-brands fa-instagram"></i>
+                        {% elif entry.platform == 'facebook' %}
+                            <i class="fa-brands fa-facebook"></i>
+                        {% elif entry.platform == 'linkedin' %}
+                            <i class="fa-brands fa-linkedin"></i>
+                        {% else %}
+                            <i class="fa-solid fa-share-nodes"></i>
+                        {% endif %}
+                        {{ entry.platform|title }}
+                    </span>
+
+                    <span>
+                        <i class="fa-solid fa-tag"></i>
+                        {{ entry.post.brand.brand_name }}
+                    </span>
+
+                </div>
+            </div>
+
+            <div class="calendar-schedule-actions">
+
+                <a href="{{ url_for('edit_post', post_id=entry.post.id) }}"
+                   class="calendar-edit-btn"
+                   title="Edit post">
+                    <i class="fa-regular fa-pen-to-square"></i>
+                </a>
+
+                <form method="POST"
+                      action="{{ url_for('delete_schedule', entry_id=entry.id) }}"
+                      onsubmit="return confirm('Remove this scheduled post?');">
+
+                    <button type="submit"
+                            class="calendar-delete-btn"
+                            title="Remove schedule">
+                        <i class="fa-regular fa-trash-can"></i>
+                    </button>
+                </form>
+
+            </div>
+
+        </article>
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="calendar-empty-state">
+        <div class="calendar-empty-icon">
+            <i class="fa-regular fa-calendar"></i>
+        </div>
+
+        <h3>Your calendar is ready for content</h3>
+
+        <p>No posts have been scheduled yet. Select a post above and plan your first publication.</p>
+
+        {% if not available_posts %}
+        <a href="{{ url_for('create_post') }}" class="btn-postora">
+            <i class="fa-solid fa-plus"></i>
+            Create Your First Post
+        </a>
+        {% endif %}
+    </div>
+
+    {% endif %}
+
+</section>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const dateInput = document.getElementById("scheduled_at");
+
+    if (dateInput) {
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+
+        const localDateTime = now.toISOString().slice(0, 16);
+
+        dateInput.min = localDateTime;
+    }
+
+});
+</script>
+{% endblock %}
