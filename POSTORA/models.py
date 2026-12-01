@@ -60,7 +60,7 @@ class Post(db.Model):
     )
 
     brand = db.relationship("Brand", backref="posts")
-    media = db.relationship("Media", backref="post", uselist=False)
+    media = db.relationship("Media", backref="post", lazy=True)
     calendar_entry = db.relationship(
         "ContentCalendar",
         backref="post",

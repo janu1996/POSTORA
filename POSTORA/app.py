@@ -410,7 +410,7 @@ def brands():
     items = Brand.query.filter_by(
         user_id=session["user_id"]
     ).order_by(
-        Brand.created_at.desc()
+        Brand.id.desc()
     ).all()
 
     return render_template(
