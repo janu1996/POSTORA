@@ -36,8 +36,12 @@
     <nav class="navbar navbar-expand-lg">
         <div class="container-fluid">
 
+            <!-- POSTORA IMAGE LOGO -->
             <a class="navbar-brand logo" href="{{ url_for('dashboard') }}">
-                POSTORA<span>.</span>
+                <img
+                    src="{{ url_for('static', filename='images/postora-logo.webp') }}"
+                    alt="POSTORA"
+                    class="postora-logo">
             </a>
 
             <button class="navbar-toggler" type="button"
@@ -53,6 +57,7 @@
 
                 <ul class="navbar-nav mx-auto mb-2 mb-lg-0 nav-links">
 
+                    <!-- DASHBOARD -->
                     <li class="nav-item">
                         <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}"
                            href="{{ url_for('dashboard') }}">
@@ -60,6 +65,7 @@
                         </a>
                     </li>
 
+                    <!-- BRANDS -->
                     <li class="nav-item">
                         <a class="nav-link {% if request.endpoint in ['brands', 'add_brand', 'edit_brand'] %}active{% endif %}"
                            href="{{ url_for('brands') }}">
@@ -67,6 +73,7 @@
                         </a>
                     </li>
 
+                    <!-- CONTENT STUDIO -->
                     <li class="nav-item">
                         <a class="nav-link {% if request.endpoint in ['content', 'create_post', 'edit_post'] %}active{% endif %}"
                            href="{{ url_for('content') }}">
@@ -74,6 +81,7 @@
                         </a>
                     </li>
 
+                    <!-- MEDIA -->
                     <li class="nav-item">
                         <a class="nav-link {% if request.endpoint == 'media_library' %}active{% endif %}"
                            href="{{ url_for('media_library') }}">
@@ -81,6 +89,7 @@
                         </a>
                     </li>
 
+                    <!-- CALENDAR -->
                     <li class="nav-item">
                         <a class="nav-link {% if request.endpoint in ['calendar', 'delete_schedule'] %}active{% endif %}"
                            href="{{ url_for('calendar') }}">
@@ -88,6 +97,7 @@
                         </a>
                     </li>
 
+                    <!-- APPROVALS -->
                     <li class="nav-item">
                         <a class="nav-link {% if request.endpoint in ['approvals', 'review_approval'] %}active{% endif %}"
                            href="{{ url_for('approvals') }}">
@@ -95,6 +105,7 @@
                         </a>
                     </li>
 
+                    <!-- ANALYTICS -->
                     <li class="nav-item">
                         <a class="nav-link {% if request.endpoint == 'analytics' %}active{% endif %}"
                            href="{{ url_for('analytics') }}">
@@ -102,6 +113,7 @@
                         </a>
                     </li>
 
+                    <!-- HISTORY -->
                     <li class="nav-item">
                         <a class="nav-link {% if request.endpoint == 'history' %}active{% endif %}"
                            href="{{ url_for('history') }}">
@@ -111,14 +123,17 @@
 
                 </ul>
 
+                <!-- ACCOUNT ACTIONS -->
                 <div class="d-flex align-items-center gap-3 nav-account">
 
+                    <!-- PROFILE -->
                     <a href="{{ url_for('profile') }}"
-                       class="nav-user text-decoration-none">
+                       class="nav-user text-decoration-none {% if request.endpoint == 'profile' %}active{% endif %}">
                         <i class="fa-regular fa-user"></i>
                         {{ session.get('user_name', 'My Account') }}
                     </a>
 
+                    <!-- LOGOUT -->
                     <form method="POST" action="{{ url_for('logout') }}">
                         <button type="submit" class="nav-logout">
                             <i class="fa-solid fa-arrow-right-from-bracket"></i>
@@ -127,6 +142,7 @@
                     </form>
 
                 </div>
+
             </div>
         </div>
     </nav>
@@ -137,8 +153,12 @@
     <nav class="navbar navbar-expand-lg">
         <div class="container">
 
+            <!-- POSTORA IMAGE LOGO -->
             <a class="navbar-brand logo" href="{{ url_for('home') }}">
-                POSTORA<span>.</span>
+                <img
+                    src="{{ url_for('static', filename='images/postora-logo.webp') }}"
+                    alt="POSTORA"
+                    class="postora-logo">
             </a>
 
             <button class="navbar-toggler" type="button"
@@ -175,9 +195,13 @@
 
     <!-- FLASH MESSAGES -->
     <div class="flash-container">
+
         {% with messages = get_flashed_messages(with_categories=true) %}
+
             {% if messages %}
+
                 {% for category, message in messages %}
+
                     <div class="flash-message flash-{{ category }} alert-dismissible"
                          role="alert">
 
@@ -190,9 +214,13 @@
                         </button>
 
                     </div>
+
                 {% endfor %}
+
             {% endif %}
+
         {% endwith %}
+
     </div>
 
 
@@ -208,8 +236,12 @@
 
     <footer class="footer">
 
-        <a href="{{ url_for('home') }}" class="logo">
-            POSTORA<span>.</span>
+        <!-- FOOTER IMAGE LOGO -->
+        <a href="{{ url_for('home') }}" class="footer-logo">
+            <img
+                src="{{ url_for('static', filename='images/postora-logo.webp') }}"
+                alt="POSTORA"
+                class="postora-logo">
         </a>
 
         <p>
@@ -223,7 +255,7 @@
         </div>
 
         <small>
-            © {{ 2026 }} POSTORA. All rights reserved.
+            © 2026 POSTORA. All rights reserved.
         </small>
 
     </footer>

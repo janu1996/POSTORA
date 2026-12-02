@@ -1,211 +1,572 @@
 
 {% extends "base.html" %}
 
-{% block title %}Profile & Settings | POSTORA{% endblock %}
+{% block title %}Profile | POSTORA{% endblock %}
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block extra_css %}
+<style>
+.profile-auth {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 0.92fr;
+    background: #F8F3EA;
+    overflow: hidden;
+}
+
+.profile-visual {
+    position: relative;
+    min-height: 100vh;
+    padding: 45px 8%;
+    background: linear-gradient(145deg, #073F40, #042B2B);
+    color: #F8F3EA;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.profile-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 800;
+    color: #F8F3EA;
+}
+
+.profile-brand span {
+    color: #E96F3C;
+}
+
+.profile-visual-copy {
+    position: relative;
+    z-index: 3;
+    max-width: 520px;
+    padding: 50px 0;
+    margin: auto 0;
+}
+
+.profile-eyebrow {
+    display: inline-block;
+    background: #F8F3EA;
+    color: #073F40;
+    padding: 11px 20px;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 25px;
+}
+
+.profile-visual-copy h1 {
+    font-family: 'Playfair Display', serif;
+    color: #F8F3EA;
+    font-size: clamp(46px, 5vw, 70px);
+    line-height: 1.1;
+    letter-spacing: -2px;
+    margin-bottom: 23px;
+}
+
+.profile-visual-copy h1 em {
+    color: #E96F3C;
+}
+
+.profile-visual-copy p {
+    color: #D0E0D9;
+    font-size: 15px;
+    line-height: 1.9;
+    max-width: 390px;
+}
+
+.profile-caption {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-top: 35px;
+    color: #BDE9DF;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.profile-caption span:first-child {
+    width: 40px;
+    height: 1px;
+    background: #E96F3C;
+}
+
+.profile-bottom {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid rgba(248,243,234,.22);
+    padding-top: 18px;
+    color: #B7D1C8;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+/* LEAF DECORATION */
+.profile-visual .leaf-branch {
+    position: absolute;
+    z-index: 1;
+    width: 250px;
+    height: 360px;
+    pointer-events: none;
+    opacity: .48;
+}
+
+.profile-visual .branch-one {
+    right: -60px;
+    top: 10px;
+    transform: rotate(-12deg);
+}
+
+.profile-visual .branch-two {
+    left: -115px;
+    bottom: 5px;
+    transform: rotate(165deg) scale(.82);
+}
+
+/* RIGHT FORM SIDE */
+.profile-form-side {
+    min-height: 100vh;
+    padding: 45px 8%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow-y: auto;
+}
+
+.profile-form-wrap {
+    width: 100%;
+    max-width: 540px;
+    padding: 30px 0;
+}
+
+.profile-form-wrap .form-eyebrow {
+    color: #B95D37;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 3px;
+}
+
+.profile-form-wrap h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 43px;
+    line-height: 1.15;
+    color: #073F40;
+    margin: 15px 0 10px;
+}
+
+.profile-form-wrap h2 em {
+    color: #E96F3C;
+}
+
+.profile-intro {
+    color: #81877E;
+    font-size: 13px;
+    line-height: 1.8;
+    margin-bottom: 25px;
+}
+
+.profile-photo-row {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 17px;
+    background: #FFFEFA;
+    border: 1px solid #E8E1D5;
+    margin-bottom: 25px;
+}
+
+.profile-photo-preview {
+    width: 92px;
+    height: 92px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 2px solid #BDE9DF;
+    background: #E3F2EC;
+}
+
+.profile-placeholder {
+    width: 92px;
+    height: 92px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #073F40;
+    color: #F8F3EA;
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+}
+
+.profile-photo-info h5 {
+    color: #073F40;
+    font-family: 'Playfair Display', serif;
+    margin-bottom: 5px;
+}
+
+.profile-photo-info p {
+    color: #81877E;
+    font-size: 11px;
+    margin-bottom: 10px;
+}
+
+.photo-btn {
+    display: inline-block;
+    padding: 8px 13px;
+    background: #073F40;
+    color: white;
+    font-size: 11px;
+    border: none;
+    cursor: pointer;
+}
+
+.photo-remove {
+    background: transparent;
+    color: #B95D37;
+    border: 1px solid #E96F3C;
+    padding: 7px 11px;
+    font-size: 11px;
+    cursor: pointer;
+    margin-left: 5px;
+}
+
+.profile-section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: #073F40;
+    border-bottom: 1px solid #E8E1D5;
+    padding-bottom: 10px;
+    margin: 25px 0 17px;
+}
+
+.profile-form label {
+    display: block;
+    color: #073F40;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+}
+
+.profile-form .form-control {
+    width: 100%;
+    min-height: 49px;
+    padding: 13px 15px;
+    margin-bottom: 17px;
+    border: 1px solid #DDD7CD;
+    border-bottom: 2px solid #B6C9BD;
+    border-radius: 0;
+    background: #FFFEFC;
+    color: #173C39;
+    font-size: 13px;
+}
+
+.profile-form .form-control:focus {
+    border-color: #073F40;
+    border-bottom-color: #E96F3C;
+    box-shadow: 0 5px 18px rgba(7,63,64,.06);
+}
+
+.profile-save {
+    width: 100%;
+    padding: 15px;
+    margin-top: 10px;
+    background: #073F40;
+    color: white;
+    border: none;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    transition: .25s;
+}
+
+.profile-save:hover {
+    background: #0D5552;
+}
+
+.profile-back {
+    display: block;
+    text-align: center;
+    margin-top: 22px;
+    color: #71847A;
+    text-decoration: none;
+    font-size: 11px;
+}
+
+.profile-back:hover {
+    color: #E96F3C;
+}
+
+@media(max-width: 900px) {
+    .profile-auth {
+        grid-template-columns: .85fr 1fr;
+    }
+
+    .profile-visual {
+        padding: 38px 7%;
+    }
+
+    .profile-form-side {
+        padding: 35px 6%;
+    }
+}
+
+@media(max-width: 680px) {
+    .profile-auth {
+        display: block;
+    }
+
+    .profile-visual {
+        min-height: 340px;
+        padding: 28px;
+    }
+
+    .profile-visual-copy {
+        padding: 35px 0;
+    }
+
+    .profile-visual-copy h1 {
+        font-size: 42px;
+    }
+
+    .profile-form-side {
+        min-height: auto;
+        padding: 30px 22px;
+    }
+}
+</style>
+{% endblock %}
 
 {% block content %}
+<section class="profile-auth">
 
-<section class="workspace profile-workspace">
+    <!-- LEFT BOTANICAL PANEL -->
+    <div class="profile-visual">
 
-    <!-- PAGE HEADER -->
-    <div class="page-heading profile-heading">
-        <div>
-            <span class="profile-eyebrow">ACCOUNT SETTINGS</span>
-            <h1>My Profile</h1>
-            <p>Manage your personal information and account security.</p>
+        <div class="profile-brand">
+            POSTORA<span>.</span>
+        </div>
+
+        <div class="profile-visual-copy">
+            <span class="profile-eyebrow">YOUR CREATIVE SPACE</span>
+
+            <h1>
+                Your profile.<br>
+                Your <em>identity.</em>
+            </h1>
+
+            <p>
+                Keep your personal details up to date.
+                Manage your account and make your creative
+                space truly yours.
+            </p>
+
+            <div class="profile-caption">
+                <span></span>
+                <span>CREATE · CONNECT · GROW</span>
+            </div>
+        </div>
+
+        <div class="leaf-branch branch-one">
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+        </div>
+
+        <div class="leaf-branch branch-two">
+            <span></span><span></span><span></span>
+            <span></span><span></span>
+        </div>
+
+        <div class="profile-bottom">
+            <span>POSTORA CREATIVE STUDIO</span>
+            <span>PROFILE / 03</span>
         </div>
     </div>
 
-    <div class="profile-layout">
+    <!-- RIGHT PROFILE FORM -->
+    <div class="profile-form-side">
+        <div class="profile-form-wrap">
 
-        <!-- LEFT PROFILE CARD -->
-        <aside class="profile-sidebar">
+            <span class="form-eyebrow">ACCOUNT SETTINGS</span>
 
-            <div class="profile-avatar">
-                {{ user.name[0]|upper if user.name else 'U' }}
-            </div>
+            <h2>My Profile<br><em>Details.</em></h2>
 
-            <h3>{{ user.name }}</h3>
+            <p class="profile-intro">
+                Update your personal information and account security.
+            </p>
 
-            <p class="profile-email">{{ user.email }}</p>
+            <form method="POST"
+                  action="{{ url_for('profile') }}"
+                  enctype="multipart/form-data"
+                  class="profile-form">
 
-            <div class="profile-divider"></div>
+                <!-- PROFILE PHOTO -->
+                <div class="profile-photo-row">
 
-            <div class="profile-account-info">
+                    {% if user.profile_image %}
+                    <img
+                        src="{{ url_for('static', filename='uploads/' ~ user.profile_image) }}"
+                        id="profilePreview"
+                        class="profile-photo-preview"
+                        alt="Profile picture">
 
-                <div>
-                    <i class="fas fa-user-check"></i>
-                    <span>Account Status</span>
-                    <strong>
-                        {{ 'Verified' if user.is_verified else 'Not Verified' }}
-                    </strong>
-                </div>
-
-                <div>
-                    <i class="fas fa-calendar-alt"></i>
-                    <span>Member Since</span>
-                    <strong>
-                        {{ user.created_at.strftime('%d %b %Y') if user.created_at else 'N/A' }}
-                    </strong>
-                </div>
-
-                <div>
-                    <i class="fas fa-fingerprint"></i>
-                    <span>Account ID</span>
-                    <strong>#{{ user.id }}</strong>
-                </div>
-
-            </div>
-
-        </aside>
-
-        <!-- RIGHT PROFILE FORM -->
-        <div class="profile-main">
-
-            <form method="POST" action="{{ url_for('profile') }}">
-
-                <!-- PERSONAL INFORMATION -->
-                <div class="profile-section">
-
-                    <div class="profile-section-heading">
-                        <div class="profile-section-icon">
-                            <i class="fas fa-user"></i>
-                        </div>
-
-                        <div>
-                            <h3>Personal Information</h3>
-                            <p>Update your basic account details.</p>
-                        </div>
+                    <div id="profilePlaceholder"
+                         class="profile-placeholder"
+                         style="display:none;">
+                        {{ user.name[:1]|upper }}
                     </div>
+                    {% else %}
+                    <img
+                        src=""
+                        id="profilePreview"
+                        class="profile-photo-preview"
+                        alt="Profile picture"
+                        style="display:none;">
 
-                    <div class="profile-form-grid">
-
-                        <div class="profile-field">
-                            <label for="name">Full Name</label>
-
-                            <input
-                                type="text"
-                                id="name"
-                                name="name"
-                                value="{{ user.name }}"
-                                placeholder="Enter your full name"
-                                maxlength="100"
-                                required
-                            >
-                        </div>
-
-                        <div class="profile-field">
-                            <label for="email">Email Address</label>
-
-                            <input
-                                type="email"
-                                id="email"
-                                name="email"
-                                value="{{ user.email }}"
-                                placeholder="Enter your email"
-                                maxlength="150"
-                                required
-                            >
-                        </div>
-
+                    <div id="profilePlaceholder"
+                         class="profile-placeholder">
+                        {{ user.name[:1]|upper }}
                     </div>
+                    {% endif %}
 
+                    <div class="profile-photo-info">
+                        <h5>Profile Picture</h5>
+                        <p>JPG, PNG or WEBP · Maximum 5 MB</p>
+
+                        <input type="file"
+                               name="profile_image"
+                               id="profileImageInput"
+                               accept=".jpg,.jpeg,.png,.webp"
+                               hidden>
+
+                        <input type="hidden"
+                               name="remove_profile_image"
+                               id="removeProfileImage"
+                               value="no">
+
+                        <button type="button"
+                                class="photo-btn"
+                                onclick="document.getElementById('profileImageInput').click()">
+                            Change Photo
+                        </button>
+
+                        {% if user.profile_image %}
+                        <button type="button"
+                                class="photo-remove"
+                                onclick="removeProfilePhoto()">
+                            Remove
+                        </button>
+                        {% endif %}
+                    </div>
                 </div>
 
-                <!-- PASSWORD SETTINGS -->
-                <div class="profile-section">
+                <h4 class="profile-section-title">Personal Information</h4>
 
-                    <div class="profile-section-heading">
-                        <div class="profile-section-icon password-icon">
-                            <i class="fas fa-lock"></i>
-                        </div>
+                <label for="name">FULL NAME</label>
+                <input type="text"
+                       id="name"
+                       name="name"
+                       class="form-control"
+                       value="{{ user.name }}"
+                       required>
 
-                        <div>
-                            <h3>Change Password</h3>
-                            <p>Leave these fields empty if you don't want to change your password.</p>
-                        </div>
-                    </div>
+                <label for="email">EMAIL ADDRESS</label>
+                <input type="email"
+                       id="email"
+                       name="email"
+                       class="form-control"
+                       value="{{ user.email }}"
+                       required>
 
-                    <div class="profile-password-fields">
+                <h4 class="profile-section-title">Change Password</h4>
 
-                        <div class="profile-field">
-                            <label for="current_password">
-                                Current Password
-                            </label>
+                <label for="current_password">CURRENT PASSWORD</label>
+                <input type="password"
+                       id="current_password"
+                       name="current_password"
+                       class="form-control"
+                       autocomplete="current-password">
 
-                            <input
-                                type="password"
-                                id="current_password"
-                                name="current_password"
-                                placeholder="Enter current password"
-                                autocomplete="current-password"
-                            >
-                        </div>
+                <label for="new_password">NEW PASSWORD</label>
+                <input type="password"
+                       id="new_password"
+                       name="new_password"
+                       class="form-control"
+                       autocomplete="new-password">
 
-                        <div class="profile-form-grid">
+                <label for="confirm_password">CONFIRM NEW PASSWORD</label>
+                <input type="password"
+                       id="confirm_password"
+                       name="confirm_password"
+                       class="form-control"
+                       autocomplete="new-password">
 
-                            <div class="profile-field">
-                                <label for="new_password">
-                                    New Password
-                                </label>
-
-                                <input
-                                    type="password"
-                                    id="new_password"
-                                    name="new_password"
-                                    placeholder="Minimum 8 characters"
-                                    minlength="8"
-                                    autocomplete="new-password"
-                                >
-                            </div>
-
-                            <div class="profile-field">
-                                <label for="confirm_password">
-                                    Confirm New Password
-                                </label>
-
-                                <input
-                                    type="password"
-                                    id="confirm_password"
-                                    name="confirm_password"
-                                    placeholder="Re-enter new password"
-                                    minlength="8"
-                                    autocomplete="new-password"
-                                >
-                            </div>
-
-                        </div>
-
-                        <div class="profile-password-tip">
-                            <i class="fas fa-shield-alt"></i>
-                            Your password must contain at least 8 characters.
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <!-- FORM ACTIONS -->
-                <div class="profile-actions">
-
-                    <button type="reset" class="profile-reset-btn">
-                        <i class="fas fa-undo"></i>
-                        Reset
-                    </button>
-
-                    <button type="submit" class="profile-save-btn">
-                        <i class="fas fa-save"></i>
-                        Save Changes
-                    </button>
-
-                </div>
+                <button type="submit" class="profile-save">
+                    Save Changes
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
 
             </form>
 
+            <a href="{{ url_for('dashboard') }}" class="profile-back">
+                <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+            </a>
+
         </div>
-
     </div>
-
 </section>
 
+<script>
+const profileInput = document.getElementById("profileImageInput");
+
+profileInput.addEventListener("change", function () {
+    const file = this.files[0];
+
+    if (!file) return;
+
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+    if (!allowedTypes.includes(file.type)) {
+        alert("Please select a JPG, PNG or WEBP image.");
+        this.value = "";
+        return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+        alert("Image size must be less than 5 MB.");
+        this.value = "";
+        return;
+    }
+
+    document.getElementById("removeProfileImage").value = "no";
+
+    const reader = new FileReader();
+
+    reader.onload = function (event) {
+        document.getElementById("profilePreview").src = event.target.result;
+        document.getElementById("profilePreview").style.display = "block";
+        document.getElementById("profilePlaceholder").style.display = "none";
+    };
+
+    reader.readAsDataURL(file);
+});
+
+function removeProfilePhoto() {
+    document.getElementById("removeProfileImage").value = "yes";
+    document.getElementById("profileImageInput").value = "";
+
+    document.getElementById("profilePreview").style.display = "none";
+    document.getElementById("profilePlaceholder").style.display = "flex";
+}
+</script>
 {% endblock %}
