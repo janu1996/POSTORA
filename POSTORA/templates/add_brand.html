@@ -11,11 +11,9 @@
     <section class="page-header">
         <div>
             <div class="page-eyebrow">BRAND IDENTITY</div>
-
             <h1>
                 {% if brand %}Edit Your Brand{% else %}Create a Brand{% endif %}
             </h1>
-
             <p>
                 {% if brand %}
                     Update your brand details and visual identity.
@@ -87,12 +85,12 @@
                     </div>
 
                     {% if brand and brand.logo %}
-                        <div class="current-logo">
-                            <span>Current logo</span>
-                            <img
-                                src="{{ url_for('static', filename='uploads/' + brand.logo) }}"
-                                alt="Current brand logo">
-                        </div>
+                    <div class="current-logo">
+                        <span>Current logo</span>
+                        <img
+                            src="{{ url_for('static', filename='uploads/' + brand.logo) }}"
+                            alt="Current brand logo">
+                    </div>
                     {% endif %}
                 </div>
 
@@ -115,12 +113,15 @@
         </section>
 
         <aside class="brand-guidance">
+
             <div class="guidance-leaf">
                 <i class="fa-solid fa-leaf"></i>
             </div>
 
             <span class="page-eyebrow">A LITTLE INSPIRATION</span>
+
             <h2>Every great brand has a story.</h2>
+
             <p>
                 Give your brand a clear identity. Add its name,
                 describe what makes it special and upload a logo
@@ -133,12 +134,64 @@
                 <i class="fa-solid fa-lightbulb"></i>
                 <div>
                     <h3>Brand Tip</h3>
-                    <p>Keep your brand identity consistent across every social platform.</p>
+                    <p>
+                        Keep your brand identity consistent across
+                        every social platform.
+                    </p>
                 </div>
             </div>
+
+            <!-- Botanical Illustration -->
+            <div class="postora-botanical" aria-hidden="true">
+                <svg viewBox="0 0 320 210"
+                     xmlns="http://www.w3.org/2000/svg">
+
+                    <path d="M155 210 C150 165 165 120 205 70"
+                          fill="none"
+                          stroke="#BDE9DF"
+                          stroke-width="2"
+                          opacity=".8"/>
+
+                    <path d="M160 210 C145 170 115 130 75 100"
+                          fill="none"
+                          stroke="#BDE9DF"
+                          stroke-width="2"
+                          opacity=".8"/>
+
+                    <path d="M174 155 C215 140 240 115 244 85
+                             C205 87 179 110 174 155Z"
+                          fill="#BDE9DF"
+                          opacity=".8"/>
+
+                    <path d="M145 135 C105 125 85 100 85 70
+                             C122 75 145 98 145 135Z"
+                          fill="#BDE9DF"
+                          opacity=".65"/>
+
+                    <path d="M188 112 C215 90 220 60 208 38
+                             C180 60 174 85 188 112Z"
+                          fill="#E96F3C"
+                          opacity=".85"/>
+
+                    <path d="M123 111 C95 80 60 72 38 83
+                             C60 112 90 123 123 111Z"
+                          fill="#BDE9DF"
+                          opacity=".7"/>
+
+                    <path d="M204 75 C230 55 260 55 279 70
+                             C257 91 230 94 204 75Z"
+                          fill="#BDE9DF"
+                          opacity=".6"/>
+
+                    <path d="M75 100 L145 135 M205 70 L174 155"
+                          stroke="#073F40"
+                          stroke-width="1"
+                          opacity=".4"/>
+                </svg>
+            </div>
+
         </aside>
 
     </div>
-
 </main>
 {% endblock %}

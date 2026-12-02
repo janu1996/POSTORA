@@ -6796,3 +6796,752 @@ button {
     object-fit: contain;
     object-position: left center;
 }
+
+
+/* =========================================
+   POSTORA - ADD BRAND & CREATE POST UI FIXES
+========================================= */
+
+/* Add Brand layout */
+.brand-form-layout {
+    grid-template-columns: minmax(0, 1.6fr) minmax(260px, .8fr);
+    gap: 28px;
+    align-items: stretch;
+}
+
+.brand-form-layout > .form-card {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.brand-guidance,
+.editor-guidance {
+    height: fit-content;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* Form card polish */
+.brand-form-layout .form-card,
+.content-editor-layout .editor-card {
+    border-radius: 12px;
+    padding: 32px;
+}
+
+.form-section-heading {
+    align-items: center;
+    gap: 16px;
+}
+
+.form-section-heading h2 {
+    line-height: 1.35;
+}
+
+.form-group {
+    min-width: 0;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    box-sizing: border-box;
+    border-radius: 6px;
+}
+
+.form-group textarea {
+    line-height: 1.7;
+}
+
+/* Upload areas */
+.brand-upload-area,
+.post-upload-area {
+    border-radius: 9px;
+    padding: 28px 22px;
+}
+
+.brand-upload-area input,
+.post-upload-area input {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    margin: 12px auto 0;
+    box-sizing: border-box;
+}
+
+/* Current brand logo */
+.current-logo {
+    flex-wrap: wrap;
+}
+
+.current-logo img {
+    border-radius: 8px;
+}
+
+/* Create Post layout */
+.content-editor-layout {
+    grid-template-columns: minmax(0, 1.6fr) minmax(260px, .8fr);
+    gap: 28px;
+}
+
+.content-editor-layout > .editor-card {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* Platform choices */
+.platform-options {
+    gap: 12px;
+}
+
+.platform-option span {
+    min-height: 58px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.platform-option:hover span {
+    border-color: #073F40;
+    background: #F0F6F1;
+}
+
+/* Caption and character count */
+.caption-editor {
+    min-height: 175px;
+}
+
+.character-count {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Image preview */
+.upload-preview {
+    width: auto;
+    max-width: 100%;
+    max-height: 280px;
+    border-radius: 8px;
+}
+
+/* Guidance panels */
+.brand-guidance,
+.editor-guidance {
+    border-radius: 12px;
+    padding: 32px;
+}
+
+.brand-guidance h2,
+.editor-guidance h2 {
+    overflow-wrap: anywhere;
+}
+
+.guidance-tip,
+.editor-tip {
+    min-width: 0;
+}
+
+/* Form buttons */
+.form-actions {
+    flex-wrap: wrap;
+}
+
+.form-actions .btn-postora,
+.form-actions .btn-outline-postora {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+/* Tablet */
+@media (max-width: 850px) {
+    .brand-form-layout,
+    .content-editor-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .brand-guidance,
+    .editor-guidance {
+        width: 100%;
+    }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .brand-form-layout .form-card,
+    .content-editor-layout .editor-card {
+        padding: 22px 17px;
+    }
+
+    .brand-guidance,
+    .editor-guidance {
+        padding: 24px 20px;
+    }
+
+    .form-section-heading {
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .form-section-heading h2 {
+        font-size: 20px;
+    }
+
+    .platform-options {
+        grid-template-columns: 1fr;
+    }
+
+    .form-actions {
+        flex-direction: column-reverse;
+        gap: 10px;
+    }
+
+    .form-actions > * {
+        width: 100%;
+    }
+
+    .brand-upload-area,
+    .post-upload-area {
+        padding: 22px 14px;
+    }
+}
+
+/* =========================================
+   POSTORA BOTANICAL DECORATION
+========================================= */
+
+.postora-botanical {
+    width: 100%;
+    max-width: 290px;
+    margin: 22px auto 0;
+    padding: 0 8px;
+    opacity: .9;
+    pointer-events: none;
+}
+
+.postora-botanical svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+/* Give guidance panels enough room */
+.brand-guidance,
+.editor-guidance {
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+@media (max-width: 850px) {
+    .postora-botanical {
+        max-width: 230px;
+        margin-top: 12px;
+    }
+}
+
+/* =========================================
+   POSTORA - FULL HEIGHT BOTANICAL PANEL
+========================================= */
+
+.brand-form-layout,
+.content-editor-layout {
+    align-items: stretch;
+}
+
+.brand-guidance,
+.editor-guidance {
+    height: 100%;
+    min-height: 100%;
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+
+    padding: 32px;
+    overflow: hidden;
+}
+
+/* Push botanical artwork to the bottom */
+.brand-guidance .postora-botanical,
+.editor-guidance .postora-botanical {
+    width: 100%;
+    max-width: 100%;
+    margin-top: auto;
+    padding-top: 25px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+}
+
+.brand-guidance .postora-botanical svg,
+.editor-guidance .postora-botanical svg {
+    width: 100%;
+    max-width: 340px;
+    height: 290px;
+    display: block;
+}
+
+/* Add more botanical presence */
+.brand-guidance .guidance-tip,
+.editor-guidance .editor-tip {
+    flex-shrink: 0;
+}
+
+@media (max-width: 850px) {
+    .brand-guidance,
+    .editor-guidance {
+        height: auto;
+        min-height: 420px;
+    }
+
+    .brand-guidance .postora-botanical svg,
+    .editor-guidance .postora-botanical svg {
+        height: 220px;
+    }
+}
+
+/* =========================================
+   POSTORA - CONTENT CREATOR GUIDE
+========================================= */
+
+.content-creator-guide {
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid rgba(189, 233, 223, .25);
+}
+
+.guide-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.guide-heading > i {
+    color: #E96F3C;
+    font-size: 21px;
+}
+
+.guide-heading h3 {
+    color: #BDE9DF;
+    font-size: 16px;
+    margin: 0;
+}
+
+.creator-tip {
+    display: flex;
+    gap: 13px;
+    margin-bottom: 19px;
+    align-items: flex-start;
+}
+
+.tip-number {
+    min-width: 29px;
+    height: 29px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(189, 233, 223, .45);
+    color: #BDE9DF;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.creator-tip h4 {
+    color: #F8F3EA;
+    font-size: 13px;
+    margin: 1px 0 5px;
+}
+
+.creator-tip p {
+    color: #D2E0D8;
+    font-size: 11px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.platform-guide {
+    margin-top: 25px;
+    padding: 20px 0;
+    border-top: 1px solid rgba(189, 233, 223, .25);
+    border-bottom: 1px solid rgba(189, 233, 223, .25);
+}
+
+.platform-guide h3 {
+    color: #BDE9DF;
+    font-size: 14px;
+    margin: 0 0 18px;
+}
+
+.platform-guide h3 i {
+    color: #E96F3C;
+    margin-right: 7px;
+}
+
+.platform-guide > div {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    margin-bottom: 15px;
+}
+
+.platform-guide > div:last-child {
+    margin-bottom: 0;
+}
+
+.platform-guide > div > i {
+    color: #E96F3C;
+    font-size: 19px;
+    min-width: 20px;
+    margin-top: 3px;
+}
+
+.platform-guide p {
+    color: #D2E0D8;
+    font-size: 11px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.platform-guide strong {
+    color: #F8F3EA;
+    font-size: 12px;
+}
+
+.creator-reminder {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-top: 22px;
+    padding: 15px;
+    background: rgba(189, 233, 223, .09);
+    border-left: 3px solid #E96F3C;
+}
+
+.creator-reminder > i {
+    color: #E96F3C;
+    font-size: 18px;
+}
+
+.creator-reminder p {
+    color: #D2E0D8;
+    font-size: 11px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+.creator-reminder strong {
+    color: #BDE9DF;
+}
+
+/* =========================================
+   POSTORA - CONTENT STUDIO REDESIGN
+========================================= */
+
+/* Main posts layout */
+.content-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px;
+    align-items: stretch;
+    margin-top: 25px;
+}
+
+/* Post card */
+.content-grid .post-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100%;
+    background: #FFFEFA;
+    border: 1px solid #E8E1D5;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 25px rgba(7, 63, 64, .06);
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.content-grid .post-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 32px rgba(7, 63, 64, .11);
+}
+
+/* Card header */
+.content-grid .post-card-top {
+    padding: 17px 21px;
+    min-height: 62px;
+    border-bottom: 1px solid #EEE9DF;
+}
+
+.content-grid .platform-label {
+    font-size: 12px;
+    letter-spacing: .3px;
+}
+
+/* Status badges */
+.content-grid .status-pill {
+    padding: 8px 15px;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .6px;
+}
+
+/* Post images */
+.content-grid .post-media-preview {
+    height: 230px;
+    background: #EDF3EC;
+}
+
+.content-grid .post-media-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .4s ease;
+}
+
+.content-grid .post-card:hover .post-media-preview img {
+    transform: scale(1.035);
+}
+
+/* No-image placeholder */
+.content-grid .post-placeholder {
+    height: 230px;
+    background:
+        linear-gradient(135deg, #E5F1E9, #F8F3EA);
+}
+
+.content-grid .post-placeholder i {
+    color: #073F40;
+    font-size: 35px;
+}
+
+.content-grid .post-placeholder span {
+    color: #71877C;
+}
+
+/* Card content */
+.content-grid .post-card-body {
+    flex: 1;
+    padding: 23px 24px;
+}
+
+.content-grid .post-brand {
+    display: inline-block;
+    margin-bottom: 5px;
+    color: #B76542;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+.content-grid .post-card-body h3 {
+    font-size: 24px;
+    line-height: 1.35;
+    margin: 9px 0 12px;
+    overflow-wrap: anywhere;
+}
+
+.content-grid .post-caption {
+    min-height: 0;
+    -webkit-line-clamp: 4;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.content-grid .post-hashtags {
+    margin-top: 15px;
+    line-height: 1.8;
+    font-size: 11px;
+}
+
+.content-grid .post-date {
+    margin-top: 19px;
+    padding-top: 14px;
+    border-top: 1px solid #EEE9DF;
+}
+
+/* Card actions */
+.content-grid .post-card-actions {
+    margin-top: auto;
+    padding: 15px 20px;
+    background: #FBF9F3;
+    border-top: 1px solid #E8E1D5;
+    gap: 11px;
+}
+
+.content-grid .post-card-actions .btn-outline-postora {
+    min-height: 43px;
+    border-radius: 5px;
+    font-size: 12px;
+}
+
+.content-grid .post-submit-btn,
+.content-grid .post-delete-btn {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    border-radius: 5px;
+}
+
+/* Toolbar */
+.content-toolbar {
+    margin: 28px 0 22px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #E8E1D5;
+}
+
+.content-toolbar h2 {
+    font-size: 29px;
+}
+
+.content-platform-legend {
+    gap: 20px;
+}
+
+.content-platform-legend span {
+    padding: 9px 13px;
+    background: #FFFEFA;
+    border: 1px solid #E8E1D5;
+    border-radius: 5px;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .content-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+}
+
+@media (max-width: 600px) {
+    .content-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+    }
+
+    .content-grid .post-media-preview,
+    .content-grid .post-placeholder {
+        height: 210px;
+    }
+
+    .content-grid .post-card-body {
+        padding: 19px;
+    }
+
+    .content-grid .post-card-body h3 {
+        font-size: 21px;
+    }
+
+    .content-grid .post-card-actions {
+        padding: 13px;
+    }
+}
+
+/* =========================================
+   POSTORA - POST CARD ACTION BAR
+========================================= */
+
+.content-grid .post-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    min-height: 76px;
+    background: #F8F5ED;
+    border-top: 1px solid #E8E1D5;
+}
+
+/* Edit button */
+.content-grid .post-card-actions .btn-outline-postora {
+    flex: 1;
+    min-width: 0;
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px 18px;
+    background: #FFFEFA;
+    color: #073F40;
+    border: 1px solid #073F40;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all .25s ease;
+}
+
+.content-grid .post-card-actions .btn-outline-postora:hover {
+    background: #073F40;
+    color: #FFFFFF;
+    transform: translateY(-2px);
+}
+
+/* Submit and Delete buttons */
+.content-grid .post-card-actions .post-submit-btn,
+.content-grid .post-card-actions .post-delete-btn {
+    width: 46px;
+    min-width: 46px;
+    height: 46px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all .25s ease;
+}
+
+/* Submit */
+.content-grid .post-card-actions .post-submit-btn {
+    background: #DFF0E8;
+    color: #073F40;
+}
+
+.content-grid .post-card-actions .post-submit-btn:hover {
+    background: #073F40;
+    color: #FFFFFF;
+    transform: translateY(-2px);
+}
+
+/* Delete */
+.content-grid .post-card-actions .post-delete-btn {
+    background: #F8E5DF;
+    color: #A64C3B;
+}
+
+.content-grid .post-card-actions .post-delete-btn:hover {
+    background: #A64C3B;
+    color: #FFFFFF;
+    transform: translateY(-2px);
+}
+
+/* Keep action forms aligned */
+.content-grid .post-card-actions form {
+    display: flex;
+    align-items: center;
+    margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .content-grid .post-card-actions {
+        gap: 8px;
+        padding: 13px;
+    }
+
+    .content-grid .post-card-actions .btn-outline-postora {
+        min-height: 43px;
+        font-size: 12px;
+    }
+
+    .content-grid .post-card-actions .post-submit-btn,
+    .content-grid .post-card-actions .post-delete-btn {
+        width: 43px;
+        min-width: 43px;
+        height: 43px;
+    }
+}
