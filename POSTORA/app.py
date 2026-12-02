@@ -601,6 +601,7 @@ def content():
     )
 
 
+
 # =====================================================
 # CREATE POST
 # =====================================================
@@ -609,8 +610,10 @@ def content():
 @login_required
 def create_post():
 
+    user_id = session["user_id"]
+
     brands = Brand.query.filter_by(
-        user_id=session["user_id"]
+        user_id=user_id
     ).order_by(
         Brand.brand_name
     ).all()
@@ -648,12 +651,16 @@ def create_post():
 
         status = request.form.get(
             "status", "draft"
-        )
+        ).strip().lower()
+
+        # Validate selected brand
 
         brand = Brand.query.filter_by(
             id=brand_id,
-            user_id=session["user_id"]
+            user_id=user_id
         ).first()
+
+        # Validate required fields
 
         if not title or not caption or not brand:
 
@@ -686,30 +693,28 @@ def create_post():
 
         else:
 
-            post = Post(
-                user_id=session["user_id"],
-                brand_id=brand.id,
-                title=title,
-                caption=caption,
-                hashtags=hashtags,
-                platform=platform,
-                status=status
-            )
+            try:
 
-            db.session.add(post)
-            db.session.flush()
+                # Create post
 
-            log_history(
-                "Post created",
-                title,
-                post.id
-            )
+                post = Post(
+                    user_id=user_id,
+                    brand_id=brand.id,
+                    title=title,
+                    caption=caption,
+                    hashtags=hashtags,
+                    platform=platform,
+                    status=status
+                )
 
-            upload = request.files.get("media_file")
+                db.session.add(post)
+                db.session.flush()
 
-            if upload and upload.filename:
+                # Save uploaded image
 
-                try:
+                upload = request.files.get("media_file")
+
+                if upload and upload.filename:
 
                     filename = save_upload(
                         upload,
@@ -717,44 +722,101 @@ def create_post():
                     )
 
                     media = Media(
-                        user_id=session["user_id"],
+                        user_id=user_id,
                         brand_id=brand.id,
                         post_id=post.id,
-                        file_name=secure_filename(upload.filename),
+                        file_name=secure_filename(
+                            upload.filename
+                        ),
                         file_path=filename
                     )
 
                     db.session.add(media)
 
-                except ValueError as error:
+                # Create approval request if pending
 
-                    db.session.rollback()
+                if status == "pending":
+
+                    approval = Approval(
+                        post_id=post.id,
+                        status="pending"
+                    )
+
+                    db.session.add(approval)
+
+                    log_history(
+                        "Submitted for approval",
+                        post.title,
+                        post.id
+                    )
+
+                else:
+
+                    log_history(
+                        "Post created",
+                        post.title,
+                        post.id
+                    )
+
+                db.session.commit()
+
+                if status == "pending":
 
                     flash(
-                        str(error),
-                        "danger"
+                        "Post created and submitted for approval successfully.",
+                        "success"
                     )
 
                     return redirect(
-                        url_for("create_post")
+                        url_for("approvals")
                     )
 
-            db.session.commit()
+                elif status == "published":
 
-            flash(
-                "Post created successfully.",
-                "success"
-            )
+                    flash(
+                        "Post created successfully.",
+                        "success"
+                    )
 
-            return redirect(
-                url_for("content")
-            )
+                else:
+
+                    flash(
+                        "Post saved as draft successfully.",
+                        "success"
+                    )
+
+                return redirect(
+                    url_for("content")
+                )
+
+            except ValueError as error:
+
+                db.session.rollback()
+
+                flash(
+                    str(error),
+                    "danger"
+                )
+
+            except Exception:
+
+                db.session.rollback()
+
+                app.logger.exception(
+                    "Post creation failed"
+                )
+
+                flash(
+                    "Could not create post. Please try again.",
+                    "danger"
+                )
 
     return render_template(
         "create_post.html",
         brands=brands,
         post=None
     )
+
 
 
 # =====================================================

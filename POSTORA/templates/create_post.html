@@ -120,15 +120,43 @@
                          alt="Selected image preview" hidden>
                 </div>
 
-                <div class="form-group">
-                    <label for="status">SAVE AS</label>
-                    <select name="status" id="status" class="form-select">
-                        <option value="draft">Draft</option>
-                    </select>
-                    <small class="field-hint">
-                        You can submit this draft for approval from Content Studio.
-                    </small>
-                </div>
+                
+<!-- SAVE AS -->
+
+<div class="form-group mb-4">
+
+    <label for="status" class="form-label">
+        SAVE AS
+    </label>
+
+    <select
+        name="status"
+        id="status"
+        class="form-select"
+        required
+    >
+
+        <option value="draft" selected>
+            Draft
+        </option>
+
+        <option value="pending">
+            Submit for Approval
+        </option>
+
+        <option value="published">
+            Published
+        </option>
+
+    </select>
+
+    <small class="text-muted">
+        Choose whether to save as a draft, submit for approval,
+        or mark as published.
+    </small>
+
+</div>
+
 
                 <div class="form-actions">
                     <a href="{{ url_for('content') }}" class="btn-outline-postora">

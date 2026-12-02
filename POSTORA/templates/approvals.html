@@ -1,0 +1,178 @@
+
+{% extends "base.html" %}
+
+{% block title %}Approvals | POSTORA{% endblock %}
+
+{% block content %}
+
+<section class="workspace">
+
+    <div class="page-heading">
+        <div>
+            <h1>Content Approvals</h1>
+            <p>Review and manage your submitted content.</p>
+        </div>
+
+        <a href="{{ url_for('content') }}" class="btn btn-postora">
+            <i class="fas fa-file-alt"></i> Content Studio
+        </a>
+    </div>
+
+    {% if approvals %}
+
+    <div class="row g-4">
+
+        {% for approval in approvals %}
+
+        <div class="col-lg-6 col-md-12">
+
+            <div class="approval-card">
+
+                <div class="d-flex justify-content-between align-items-start mb-3">
+
+                    <div>
+                        <h5 class="mb-1">
+                            {{ approval.post.title }}
+                        </h5>
+
+                        <small class="text-muted">
+                            {{ approval.post.brand.brand_name
+                               if approval.post.brand else 'No Brand' }}
+                        </small>
+                    </div>
+
+                    {% if approval.status == 'pending' %}
+                        <span class="badge bg-warning text-dark">Pending</span>
+                    {% elif approval.status == 'approved' %}
+                        <span class="badge bg-success">Approved</span>
+                    {% elif approval.status == 'rejected' %}
+                        <span class="badge bg-danger">Rejected</span>
+                    {% else %}
+                        <span class="badge bg-secondary">
+                            {{ approval.status|title }}
+                        </span>
+                    {% endif %}
+
+                </div>
+
+                <div class="approval-details">
+
+                    <p>
+                        <strong>Platform:</strong>
+                        {{ approval.post.platform|title }}
+                    </p>
+
+                    <p>
+                        <strong>Caption:</strong>
+                    </p>
+
+                    <p class="approval-caption">
+                        {{ approval.post.caption or 'No caption available.' }}
+                    </p>
+
+                    <p>
+                        <strong>Submitted Status:</strong>
+                        {{ approval.post.status|title }}
+                    </p>
+
+                    {% if approval.feedback %}
+                    <div class="alert alert-light mt-3">
+                        <strong>Review Feedback:</strong>
+                        <p class="mb-0">{{ approval.feedback }}</p>
+                    </div>
+                    {% endif %}
+
+                    {% if approval.reviewed_at %}
+                    <small class="text-muted">
+                        Reviewed on:
+                        {{ approval.reviewed_at.strftime('%d %b %Y, %I:%M %p') }}
+                    </small>
+                    {% endif %}
+
+                </div>
+
+                {% if approval.status == 'pending' %}
+
+                <hr>
+
+                <form method="POST"
+                      action="{{ url_for('review_approval', approval_id=approval.id) }}">
+
+                    <div class="mb-3">
+                        <label class="form-label">Review Feedback</label>
+
+                        <textarea
+                            name="feedback"
+                            class="form-control"
+                            rows="3"
+                            placeholder="Enter feedback (optional)..."></textarea>
+                    </div>
+
+                    <div class="d-flex gap-2 flex-wrap">
+
+                        <button
+                            type="submit"
+                            name="action"
+                            value="approved"
+                            class="btn btn-success">
+
+                            <i class="fas fa-check"></i>
+                            Approve
+                        </button>
+
+                        <button
+                            type="submit"
+                            name="action"
+                            value="rejected"
+                            class="btn btn-danger">
+
+                            <i class="fas fa-times"></i>
+                            Reject
+                        </button>
+
+                    </div>
+
+                </form>
+
+                {% else %}
+
+                <div class="mt-3">
+                    <span class="text-muted">
+                        This approval has already been reviewed.
+                    </span>
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-state text-center py-5">
+
+        <i class="fas fa-clipboard-check fa-3x mb-3"></i>
+
+        <h4>No Approval Requests</h4>
+
+        <p>
+            You don't have any content waiting for approval.
+            Submit a post from Content Studio to get started.
+        </p>
+
+        <a href="{{ url_for('content') }}" class="btn btn-postora">
+            Go to Content Studio
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

@@ -4209,3 +4209,355 @@ body {
     }
 }
 
+
+/* ========================================
+   POSTORA - APPROVALS PAGE
+======================================== */
+
+.approval-card {
+    height: 100%;
+    padding: 25px;
+    background: var(--warm-ivory, #F8F3EA);
+    border: 1px solid rgba(7, 63, 64, 0.12);
+    border-radius: 16px;
+    box-shadow: 0 5px 18px rgba(7, 63, 64, 0.06);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.approval-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(7, 63, 64, 0.12);
+}
+
+.approval-card h5 {
+    color: #073F40;
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+}
+
+.approval-details {
+    margin-top: 18px;
+    color: #425958;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.approval-details strong {
+    color: #073F40;
+}
+
+.approval-caption {
+    padding: 12px 15px;
+    background: rgba(189, 233, 223, 0.3);
+    border-left: 3px solid #E96F3C;
+    border-radius: 7px;
+    overflow-wrap: anywhere;
+}
+
+.approval-card .form-control {
+    border: 1px solid rgba(7, 63, 64, 0.2);
+    border-radius: 9px;
+    padding: 11px 13px;
+    background: #fff;
+    color: #073F40;
+}
+
+.approval-card .form-control:focus {
+    border-color: #E96F3C;
+    box-shadow: 0 0 0 3px rgba(233, 111, 60, 0.12);
+}
+
+.approval-card .btn {
+    border-radius: 8px;
+    padding: 9px 17px;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.approval-card .btn-success {
+    background: #087F65;
+    border-color: #087F65;
+}
+
+.approval-card .btn-danger {
+    background: #C94F43;
+    border-color: #C94F43;
+}
+
+.approval-card .badge {
+    padding: 8px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.approval-card hr {
+    border-color: rgba(7, 63, 64, 0.15);
+    margin: 20px 0;
+}
+
+.empty-state {
+    background: rgba(248, 243, 234, 0.8);
+    border: 1px dashed rgba(7, 63, 64, 0.25);
+    border-radius: 16px;
+    padding: 55px 20px;
+}
+
+.empty-state i {
+    color: #E96F3C;
+}
+
+.empty-state h4 {
+    color: #073F40;
+    font-family: 'Playfair Display', serif;
+}
+
+.empty-state p {
+    color: #657674;
+    max-width: 480px;
+    margin: 10px auto 20px;
+}
+
+@media (max-width: 576px) {
+    .approval-card {
+        padding: 18px;
+    }
+
+    .approval-card .d-flex.gap-2 {
+        flex-direction: column;
+    }
+
+    .approval-card .d-flex.gap-2 .btn {
+        width: 100%;
+    }
+}
+
+/* =========================================
+   POSTORA APPROVALS - LAYOUT FIX
+========================================= */
+
+/* Main approval card */
+.approval-card {
+    display: block !important;
+    width: 100%;
+    height: auto;
+    padding: 28px;
+    margin-bottom: 24px;
+    background: #F8F3EA;
+    border: 1px solid rgba(7, 63, 64, 0.13);
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(7, 63, 64, 0.06);
+}
+
+/* Title and status alignment */
+.approval-card > .d-flex.justify-content-between {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.approval-card h5 {
+    margin: 0;
+    color: #073F40;
+    font-size: 22px;
+    font-weight: 600;
+}
+
+/* Post details */
+.approval-details {
+    display: block;
+    width: 100%;
+    margin: 0;
+}
+
+.approval-details p {
+    margin-bottom: 12px;
+    line-height: 1.7;
+    font-size: 14px;
+}
+
+/* Caption box */
+.approval-caption {
+    width: 100%;
+    padding: 16px 18px;
+    background: #E8F3EC;
+    border-left: 4px solid #E96F3C;
+    border-radius: 8px;
+    color: #536B65;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+/* Feedback section */
+.approval-card form {
+    display: block;
+    width: 100%;
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(7, 63, 64, 0.15);
+}
+
+.approval-card form .mb-3 {
+    width: 100%;
+    margin-bottom: 16px;
+}
+
+.approval-card form label {
+    display: block;
+    margin-bottom: 9px;
+    color: #073F40;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+/* Full width feedback textarea */
+.approval-card form textarea.form-control {
+    display: block;
+    width: 100% !important;
+    min-height: 110px;
+    padding: 14px 16px;
+    resize: vertical;
+    border: 1px solid rgba(7, 63, 64, 0.22);
+    border-radius: 10px;
+    background: #FFFEFC;
+    color: #073F40;
+    font-size: 14px;
+    line-height: 1.6;
+    box-shadow: none;
+}
+
+.approval-card form textarea.form-control:focus {
+    border-color: #E96F3C;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(233, 111, 60, 0.12);
+}
+
+/* Action buttons */
+.approval-card form .d-flex.gap-2 {
+    display: flex !important;
+    flex-direction: row;
+    gap: 12px !important;
+    flex-wrap: wrap;
+}
+
+.approval-card form button {
+    min-width: 130px;
+    padding: 11px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+/* Feedback for already reviewed posts */
+.approval-card .alert {
+    width: 100%;
+    padding: 15px;
+    border-radius: 9px;
+}
+
+/* Mobile layout */
+@media (max-width: 576px) {
+
+    .approval-card {
+        padding: 18px;
+    }
+
+    .approval-card > .d-flex.justify-content-between {
+        align-items: flex-start !important;
+    }
+
+    .approval-card form .d-flex.gap-2 {
+        flex-direction: column;
+    }
+
+    .approval-card form button {
+        width: 100%;
+    }
+}
+
+/* =====================================
+   APPROVALS - EQUAL CARD ALIGNMENT
+===================================== */
+
+.approval-card {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 100% !important;
+
+    padding: 28px !important;
+    margin-bottom: 0 !important;
+
+    box-sizing: border-box !important;
+}
+
+/* Card heading */
+.approval-card > .d-flex.justify-content-between {
+    width: 100%;
+    align-items: center !important;
+    justify-content: space-between !important;
+    margin-bottom: 20px !important;
+}
+
+/* Post information */
+.approval-card .approval-details {
+    width: 100% !important;
+    flex: 1 1 auto;
+}
+
+/* Caption */
+.approval-card .approval-caption {
+    width: 100% !important;
+    min-height: 100px;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+    line-height: 1.8;
+}
+
+/* Feedback form */
+.approval-card form {
+    width: 100% !important;
+    margin-top: 20px !important;
+    flex-shrink: 0;
+}
+
+.approval-card form textarea {
+    width: 100% !important;
+    min-height: 120px !important;
+    box-sizing: border-box;
+}
+
+/* Buttons */
+.approval-card form .d-flex {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 12px !important;
+    flex-wrap: wrap;
+}
+
+/* Equal height columns */
+.workspace .row.g-4 > [class*="col-"] {
+    display: flex;
+    align-items: stretch;
+}
+
+.workspace .row.g-4 > [class*="col-"] > .approval-card {
+    flex: 1;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+    .workspace .row.g-4 > [class*="col-"] {
+        display: block;
+    }
+
+    .approval-card {
+        height: auto !important;
+    }
+}
