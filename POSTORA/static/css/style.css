@@ -4656,3 +4656,548 @@ body {
         gap: 10px;
     }
 }
+
+/* =========================================
+   POSTORA - ANALYTICS DASHBOARD
+========================================= */
+
+.analytics-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    height: 100%;
+    min-height: 135px;
+    padding: 25px;
+    background: #F8F3EA;
+    border: 1px solid rgba(7, 63, 64, 0.12);
+    border-radius: 15px;
+    box-shadow: 0 5px 18px rgba(7, 63, 64, 0.05);
+    transition: transform 0.25s ease,
+                box-shadow 0.25s ease;
+}
+
+.analytics-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 9px 22px rgba(7, 63, 64, 0.09);
+}
+
+.analytics-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 55px;
+    height: 55px;
+    border-radius: 13px;
+    background: #FCE6D9;
+    color: #E96F3C;
+    font-size: 21px;
+}
+
+.analytics-icon.mint {
+    color: #087F65;
+    background: #DDF1E8;
+}
+
+.analytics-icon.lavender {
+    color: #80629A;
+    background: #E8D8FA;
+}
+
+.analytics-card p {
+    margin: 0 0 5px;
+    color: #7B8983;
+    font-size: 13px;
+}
+
+.analytics-card h2 {
+    margin: 0;
+    color: #073F40;
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 600;
+}
+
+.analytics-panel {
+    height: 100%;
+    min-height: 300px;
+    padding: 27px;
+    background: #F8F3EA;
+    border: 1px solid rgba(7, 63, 64, 0.12);
+    border-radius: 15px;
+    box-shadow: 0 5px 18px rgba(7, 63, 64, 0.05);
+}
+
+.analytics-panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 30px;
+}
+
+.analytics-panel-heading h3 {
+    margin: 0 0 7px;
+    color: #073F40;
+    font-family: 'Playfair Display', serif;
+    font-size: 21px;
+}
+
+.analytics-panel-heading p {
+    margin: 0;
+    color: #84908A;
+    font-size: 12px;
+}
+
+.analytics-panel-heading > i {
+    color: #E96F3C;
+    font-size: 23px;
+}
+
+.analytics-bar-item {
+    margin-bottom: 25px;
+}
+
+.analytics-bar-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 9px;
+    color: #45605A;
+    font-size: 13px;
+}
+
+.analytics-bar-label strong {
+    color: #073F40;
+    font-size: 14px;
+}
+
+.analytics-track {
+    width: 100%;
+    height: 11px;
+    overflow: hidden;
+    background: #E5E8DF;
+    border-radius: 20px;
+}
+
+.analytics-fill {
+    height: 100%;
+    min-width: 0;
+    border-radius: 20px;
+    transition: width 0.5s ease;
+}
+
+.status-fill {
+    background: #087F65;
+}
+
+.platform-fill {
+    background: #E96F3C;
+}
+
+.analytics-empty {
+    padding: 35px 10px;
+    color: #87938D;
+    text-align: center;
+    font-size: 14px;
+}
+
+.analytics-note {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 17px 20px;
+    color: #58736A;
+    background: #E8F3EC;
+    border-left: 4px solid #E96F3C;
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+.analytics-note i {
+    color: #E96F3C;
+    font-size: 18px;
+}
+
+@media (max-width: 576px) {
+    .analytics-card {
+        padding: 19px;
+        min-height: 110px;
+    }
+
+    .analytics-panel {
+        padding: 20px;
+    }
+}
+
+/* =========================================
+   POSTORA ANALYTICS - PREMIUM DASHBOARD
+========================================= */
+
+.analytics-workspace {
+    padding-bottom: 45px;
+}
+
+/* HEADER */
+
+.analytics-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 32px;
+}
+
+.analytics-eyebrow,
+.chart-overline {
+    display: block;
+    color: #E96F3C;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+}
+
+.analytics-heading h1 {
+    color: #073F40;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 4vw, 38px);
+    margin-bottom: 8px;
+}
+
+.analytics-heading p {
+    color: #84908A;
+    font-size: 14px;
+    margin: 0;
+}
+
+/* SUMMARY CARDS */
+
+.analytics-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    margin-bottom: 28px;
+}
+
+.analytics-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 19px;
+    min-width: 0;
+    min-height: 145px;
+    padding: 25px;
+    background: #F8F3EA;
+    border: 1px solid rgba(7, 63, 64, 0.12);
+    border-radius: 16px;
+    box-shadow: 0 5px 18px rgba(7, 63, 64, 0.05);
+    transition: transform 0.25s ease,
+                box-shadow 0.25s ease;
+}
+
+.analytics-stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px rgba(7, 63, 64, 0.10);
+}
+
+.analytics-stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 58px;
+    height: 58px;
+    border-radius: 15px;
+    font-size: 22px;
+}
+
+.orange-icon {
+    background: #FCE6D9;
+    color: #E96F3C;
+}
+
+.green-icon {
+    background: #DDF1E8;
+    color: #087F65;
+}
+
+.lavender-icon {
+    background: #E8D8FA;
+    color: #80629A;
+}
+
+.analytics-stat-info {
+    min-width: 0;
+}
+
+.analytics-stat-info span {
+    color: #84908A;
+    font-size: 13px;
+}
+
+.analytics-stat-info h2 {
+    color: #073F40;
+    font-family: 'Playfair Display', serif;
+    font-size: 34px;
+    font-weight: 700;
+    margin: 5px 0;
+}
+
+.analytics-stat-info small {
+    color: #9A9F96;
+    font-size: 11px;
+}
+
+/* CHART GRID */
+
+.analytics-chart-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: stretch;
+}
+
+.analytics-chart-card {
+    min-width: 0;
+    min-height: 490px;
+    padding: 28px;
+    background: #F8F3EA;
+    border: 1px solid rgba(7, 63, 64, 0.12);
+    border-radius: 17px;
+    box-shadow: 0 5px 20px rgba(7, 63, 64, 0.05);
+    transition: box-shadow 0.25s ease;
+}
+
+.analytics-chart-card:hover {
+    box-shadow: 0 10px 26px rgba(7, 63, 64, 0.09);
+}
+
+/* CHART HEADINGS */
+
+.chart-card-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.chart-card-heading h3 {
+    color: #073F40;
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    margin: 0 0 7px;
+}
+
+.chart-card-heading p {
+    color: #89938C;
+    font-size: 12px;
+    margin: 0;
+}
+
+.chart-heading-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    background: #FCE6D9;
+    color: #E96F3C;
+    border-radius: 12px;
+    font-size: 18px;
+}
+
+.mint-chart-icon {
+    color: #087F65;
+    background: #DDF1E8;
+}
+
+/* CHART CANVAS */
+
+.analytics-chart-area {
+    position: relative;
+    width: 100%;
+    height: 275px;
+    max-width: 340px;
+    margin: 5px auto 20px;
+}
+
+.analytics-chart-area canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* CUSTOM LEGEND */
+
+.analytics-custom-legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    padding: 10px 12px;
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid rgba(7, 63, 64, 0.08);
+    border-radius: 8px;
+}
+
+.legend-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    color: #64746D;
+    font-size: 12px;
+}
+
+.legend-label > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.legend-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    flex-shrink: 0;
+    border-radius: 50%;
+}
+
+.legend-item strong {
+    color: #073F40;
+    font-size: 13px;
+}
+
+/* EMPTY STATE */
+
+.analytics-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 300px;
+    color: #87938D;
+    text-align: center;
+}
+
+.analytics-empty i {
+    color: #E96F3C;
+    font-size: 35px;
+    margin-bottom: 15px;
+}
+
+/* BOTTOM NOTE */
+
+.analytics-note {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-top: 25px;
+    padding: 20px 23px;
+    background: #E8F3EC;
+    border-left: 4px solid #E96F3C;
+    border-radius: 10px;
+}
+
+.analytics-note > i {
+    color: #E96F3C;
+    font-size: 23px;
+}
+
+.analytics-note strong {
+    color: #073F40;
+    font-size: 14px;
+}
+
+.analytics-note p {
+    color: #73837A;
+    font-size: 12px;
+    margin: 5px 0 0;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 992px) {
+
+    .analytics-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .analytics-chart-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 576px) {
+
+    .analytics-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .analytics-summary {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .analytics-stat-card {
+        min-height: 115px;
+        padding: 20px;
+    }
+
+    .analytics-chart-card {
+        min-height: 440px;
+        padding: 19px;
+    }
+
+    .analytics-chart-area {
+        height: 240px;
+    }
+
+    .analytics-custom-legend {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+/* =========================================
+   POSTORA - FINAL ANALYTICS COLOR PALETTE
+========================================= */
+
+/* Summary cards */
+.orange-icon {
+    background: #FCE6D9 !important;
+    color: #E96F3C !important;
+}
+
+.green-icon {
+    background: #DDF1E8 !important;
+    color: #087F65 !important;
+}
+
+.lavender-icon {
+    background: #FCE6D9 !important;
+    color: #E96F3C !important;
+}
+
+/* Chart heading icons */
+.chart-heading-icon {
+    background: #FCE6D9 !important;
+    color: #E96F3C !important;
+}
+
+.mint-chart-icon {
+    background: #DDF1E8 !important;
+    color: #087F65 !important;
+}
+
+/* Chart colors are also defined in analytics.html JavaScript */

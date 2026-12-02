@@ -1,0 +1,294 @@
+
+{% extends "base.html" %}
+
+{% block title %}Analytics | POSTORA{% endblock %}
+
+{% block content %}
+
+<section class="workspace analytics-workspace">
+
+    <!-- HEADER -->
+    <div class="page-heading analytics-heading">
+        <div>
+            <span class="analytics-eyebrow">POSTORA INSIGHTS</span>
+            <h1>Analytics Dashboard</h1>
+            <p>Track your content activity and understand your social media workspace.</p>
+        </div>
+
+        <a href="{{ url_for('content') }}" class="btn btn-postora">
+            <i class="fas fa-file-alt"></i> Content Studio
+        </a>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div class="analytics-summary">
+
+        <div class="analytics-stat-card">
+            <div class="analytics-stat-icon orange-icon">
+                <i class="fas fa-file-alt"></i>
+            </div>
+            <div class="analytics-stat-info">
+                <span>Total Posts</span>
+                <h2>{{ total_posts }}</h2>
+                <small>All created posts</small>
+            </div>
+        </div>
+
+        <div class="analytics-stat-card">
+            <div class="analytics-stat-icon green-icon">
+                <i class="fas fa-layer-group"></i>
+            </div>
+            <div class="analytics-stat-info">
+                <span>Total Brands</span>
+                <h2>{{ brands_count }}</h2>
+                <small>Managed brand profiles</small>
+            </div>
+        </div>
+
+        <div class="analytics-stat-card">
+            <div class="analytics-stat-icon lavender-icon">
+                <i class="fas fa-images"></i>
+            </div>
+            <div class="analytics-stat-info">
+                <span>Media Files</span>
+                <h2>{{ media_count }}</h2>
+                <small>Uploaded media assets</small>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- CHARTS -->
+    <div class="analytics-chart-grid">
+
+        <!-- POST STATUS PIE CHART -->
+        <div class="analytics-chart-card">
+
+            <div class="chart-card-heading">
+                <div>
+                    <span class="chart-overline">CONTENT INSIGHTS</span>
+                    <h3>Post Status Overview</h3>
+                    <p>Understand how your posts are distributed.</p>
+                </div>
+
+                <div class="chart-heading-icon">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+            </div>
+
+            {% if status_data %}
+
+            <div class="analytics-chart-area">
+                <canvas id="statusChart"></canvas>
+            </div>
+
+            <div id="statusLegend" class="analytics-custom-legend"></div>
+
+            {% else %}
+
+            <div class="analytics-empty">
+                <i class="fas fa-chart-pie"></i>
+                <p>No post status data available yet.</p>
+            </div>
+
+            {% endif %}
+
+        </div>
+
+        <!-- PLATFORM PIE CHART -->
+        <div class="analytics-chart-card">
+
+            <div class="chart-card-heading">
+                <div>
+                    <span class="chart-overline">PLATFORM INSIGHTS</span>
+                    <h3>Platform Distribution</h3>
+                    <p>See which platforms you create content for.</p>
+                </div>
+
+                <div class="chart-heading-icon mint-chart-icon">
+                    <i class="fas fa-chart-doughnut"></i>
+                </div>
+            </div>
+
+            {% if platform_data %}
+
+            <div class="analytics-chart-area">
+                <canvas id="platformChart"></canvas>
+            </div>
+
+            <div id="platformLegend" class="analytics-custom-legend"></div>
+
+            {% else %}
+
+            <div class="analytics-empty">
+                <i class="fas fa-chart-pie"></i>
+                <p>No platform data available yet.</p>
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <!-- INFORMATION -->
+    <div class="analytics-note">
+        <i class="fas fa-lightbulb"></i>
+        <div>
+            <strong>Your content at a glance</strong>
+            <p>
+                These insights are calculated from the posts, brands
+                and media currently stored in your POSTORA account.
+            </p>
+        </div>
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const statusData = {{ status_data | tojson }};
+    const platformData = {{ platform_data | tojson }};
+
+    const chartColors = [
+        "#087F65",
+        "#E96F3C",
+        "#6D8D80",
+        "#D9B56D",
+        "#9B83B8",
+        "#4B9DA0",
+        "#D77C76"
+    ];
+
+    function createLegend(containerId, labels, values, colors) {
+
+        const container = document.getElementById(containerId);
+
+        if (!container) return;
+
+        container.innerHTML = "";
+
+        labels.forEach(function (label, index) {
+
+            const item = document.createElement("div");
+            item.className = "legend-item";
+
+            const left = document.createElement("div");
+            left.className = "legend-label";
+
+            const dot = document.createElement("span");
+            dot.className = "legend-dot";
+            dot.style.backgroundColor = colors[index];
+
+            const name = document.createElement("span");
+            name.textContent = label;
+
+            const count = document.createElement("strong");
+            count.textContent = values[index];
+
+            left.appendChild(dot);
+            left.appendChild(name);
+
+            item.appendChild(left);
+            item.appendChild(count);
+
+            container.appendChild(item);
+
+        });
+    }
+
+    function createDoughnutChart(canvasId, legendId, data) {
+
+        const canvas = document.getElementById(canvasId);
+
+        if (!canvas || !data || data.length === 0) return;
+
+        const labels = data.map(item => item.label);
+        const values = data.map(item => item.count);
+
+        const colors = labels.map(
+            (_, index) => chartColors[index % chartColors.length]
+        );
+
+        new Chart(canvas, {
+
+            type: "doughnut",
+
+            data: {
+                labels: labels,
+
+                datasets: [{
+                    data: values,
+                    backgroundColor: colors,
+                    borderColor: "#F8F3EA",
+                    borderWidth: 5,
+                    hoverOffset: 9,
+                    borderRadius: 5
+                }]
+            },
+
+            options: {
+
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "66%",
+
+                plugins: {
+
+                    legend: {
+                        display: false
+                    },
+
+                    tooltip: {
+
+                        backgroundColor: "#073F40",
+                        titleColor: "#FFFFFF",
+                        bodyColor: "#FFFFFF",
+                        padding: 12,
+                        cornerRadius: 8,
+
+                        callbacks: {
+                            label: function (context) {
+                                return " " + context.label + ": " + context.raw + " posts";
+                            }
+                        }
+                    }
+                }
+            }
+
+        });
+
+        createLegend(
+            legendId,
+            labels,
+            values,
+            colors
+        );
+    }
+
+    createDoughnutChart(
+        "statusChart",
+        "statusLegend",
+        statusData
+    );
+
+    createDoughnutChart(
+        "platformChart",
+        "platformLegend",
+        platformData
+    );
+
+});
+
+</script>
+
+{% endblock %}
