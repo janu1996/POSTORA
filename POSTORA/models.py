@@ -1,4 +1,6 @@
+
 from datetime import datetime
+
 from extensions import db
 
 
@@ -10,15 +12,58 @@ class User(db.Model):
     __tablename__ = "users"
 
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(100), nullable=False)
-    email = db.Column(db.String(150), unique=True, nullable=False)
-    password_hash = db.Column(db.String(255), nullable=False)
-    is_verified = db.Column(db.Boolean, default=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
-    brands = db.relationship("Brand", backref="user", lazy=True)
-    posts = db.relationship("Post", backref="user", lazy=True)
-    media_files = db.relationship("Media", backref="user", lazy=True)
+    name = db.Column(
+        db.String(100),
+        nullable=False
+    )
+
+    email = db.Column(
+        db.String(120),
+        unique=True,
+        nullable=False
+    )
+
+    password_hash = db.Column(
+        db.String(255),
+        nullable=False
+    )
+
+    is_verified = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=True
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow
+    )
+
+    # Profile picture
+    profile_image = db.Column(
+        db.String(255),
+        nullable=True
+    )
+
+    # Relationships
+    brands = db.relationship(
+        "Brand",
+        back_populates="user",
+        cascade="all, delete-orphan"
+    )
+
+    posts = db.relationship(
+        "Post",
+        back_populates="user",
+        cascade="all, delete-orphan"
+    )
+
+    media_files = db.relationship(
+        "Media",
+        back_populates="user",
+        cascade="all, delete-orphan"
+    )
 
 
 # =====================================================
@@ -28,11 +73,48 @@ class User(db.Model):
 class Brand(db.Model):
     __tablename__ = "brands"
 
-    id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
-    brand_name = db.Column(db.String(150), nullable=False)
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id"),
+        nullable=False
+    )
+
+    brand_name = db.Column(
+        db.String(120),
+        nullable=False
+    )
+
     description = db.Column(db.Text)
-    logo = db.Column(db.String(255))
+
+    logo = db.Column(
+        db.String(255)
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow
+    )
+
+    # Relationships
+    user = db.relationship(
+        "User",
+        back_populates="brands"
+    )
+
+    posts = db.relationship(
+        "Post",
+        back_populates="brand"
+    )
+
+    media_files = db.relationship(
+        "Media",
+        back_populates="brand"
+    )
 
 
 # =====================================================
@@ -42,31 +124,86 @@ class Brand(db.Model):
 class Post(db.Model):
     __tablename__ = "posts"
 
-    id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
-    brand_id = db.Column(db.Integer, db.ForeignKey("brands.id"), nullable=True)
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
 
-    title = db.Column(db.String(200), nullable=False)
-    caption = db.Column(db.Text)
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id"),
+        nullable=False
+    )
+
+    brand_id = db.Column(
+        db.Integer,
+        db.ForeignKey("brands.id"),
+        nullable=False
+    )
+
+    title = db.Column(
+        db.String(200),
+        nullable=False
+    )
+
+    caption = db.Column(
+        db.Text,
+        nullable=False
+    )
+
     hashtags = db.Column(db.Text)
-    platform = db.Column(db.String(50))
-    status = db.Column(db.String(50), default="Draft")
 
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    platform = db.Column(
+        db.String(30),
+        nullable=False
+    )
+
+    status = db.Column(
+        db.String(30),
+        default="draft"
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow
+    )
+
     updated_at = db.Column(
         db.DateTime,
         default=datetime.utcnow,
         onupdate=datetime.utcnow
     )
 
-    brand = db.relationship("Brand", backref="posts")
-    media = db.relationship("Media", backref="post", lazy=True)
+    # Relationships
+    user = db.relationship(
+        "User",
+        back_populates="posts"
+    )
+
+    brand = db.relationship(
+        "Brand",
+        back_populates="posts"
+    )
+
+    # One post can have multiple media files
+    media = db.relationship(
+        "Media",
+        back_populates="post",
+        lazy=True
+    )
+
     calendar_entry = db.relationship(
         "ContentCalendar",
-        backref="post",
-        uselist=False
+        back_populates="post",
+        uselist=False,
+        cascade="all, delete-orphan"
     )
-    approvals = db.relationship("Approval", backref="post", lazy=True)
+
+    approvals = db.relationship(
+        "Approval",
+        back_populates="post",
+        cascade="all, delete-orphan"
+    )
 
 
 # =====================================================
@@ -76,14 +213,57 @@ class Post(db.Model):
 class Media(db.Model):
     __tablename__ = "media"
 
-    id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
-    brand_id = db.Column(db.Integer, db.ForeignKey("brands.id"), nullable=True)
-    post_id = db.Column(db.Integer, db.ForeignKey("posts.id"), nullable=True)
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
 
-    file_name = db.Column(db.String(255), nullable=False)
-    file_path = db.Column(db.String(500), nullable=False)
-    uploaded_at = db.Column(db.DateTime, default=datetime.utcnow)
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id"),
+        nullable=False
+    )
+
+    brand_id = db.Column(
+        db.Integer,
+        db.ForeignKey("brands.id")
+    )
+
+    post_id = db.Column(
+        db.Integer,
+        db.ForeignKey("posts.id")
+    )
+
+    file_name = db.Column(
+        db.String(255),
+        nullable=False
+    )
+
+    file_path = db.Column(
+        db.String(255),
+        nullable=False
+    )
+
+    uploaded_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow
+    )
+
+    # Relationships
+    user = db.relationship(
+        "User",
+        back_populates="media_files"
+    )
+
+    brand = db.relationship(
+        "Brand",
+        back_populates="media_files"
+    )
+
+    post = db.relationship(
+        "Post",
+        back_populates="media"
+    )
 
 
 # =====================================================
@@ -93,16 +273,42 @@ class Media(db.Model):
 class ContentCalendar(db.Model):
     __tablename__ = "content_calendar"
 
-    id = db.Column(db.Integer, primary_key=True)
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
     post_id = db.Column(
         db.Integer,
         db.ForeignKey("posts.id"),
         unique=True,
         nullable=False
     )
-    platform = db.Column(db.String(50))
-    scheduled_at = db.Column(db.DateTime, nullable=False)
-    status = db.Column(db.String(50), default="Scheduled")
+
+    platform = db.Column(
+        db.String(30),
+        nullable=False
+    )
+
+    scheduled_at = db.Column(
+        db.DateTime,
+        nullable=False
+    )
+
+    status = db.Column(
+        db.String(30),
+        default="scheduled"
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow
+    )
+
+    post = db.relationship(
+        "Post",
+        back_populates="calendar_entry"
+    )
 
 
 # =====================================================
@@ -112,13 +318,42 @@ class ContentCalendar(db.Model):
 class Approval(db.Model):
     __tablename__ = "approvals"
 
-    id = db.Column(db.Integer, primary_key=True)
-    post_id = db.Column(db.Integer, db.ForeignKey("posts.id"), nullable=False)
-    reviewer_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
 
-    status = db.Column(db.String(50), default="Pending")
+    post_id = db.Column(
+        db.Integer,
+        db.ForeignKey("posts.id"),
+        nullable=False
+    )
+
+    reviewer_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id")
+    )
+
+    status = db.Column(
+        db.String(30),
+        default="pending"
+    )
+
     feedback = db.Column(db.Text)
-    reviewed_at = db.Column(db.DateTime)
+
+    reviewed_at = db.Column(
+        db.DateTime
+    )
+
+    # Relationships
+    post = db.relationship(
+        "Post",
+        back_populates="approvals"
+    )
+
+    reviewer = db.relationship(
+        "User"
+    )
 
 
 # =====================================================
@@ -128,13 +363,39 @@ class Approval(db.Model):
 class PostHistory(db.Model):
     __tablename__ = "post_history"
 
-    id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
-    post_id = db.Column(db.Integer, db.ForeignKey("posts.id"), nullable=True)
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
 
-    action = db.Column(db.String(100), nullable=False)
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id"),
+        nullable=False
+    )
+
+    post_id = db.Column(
+        db.Integer,
+        db.ForeignKey("posts.id"),
+        nullable=True
+    )
+
+    action = db.Column(
+        db.String(100),
+        nullable=False
+    )
+
     details = db.Column(db.Text)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow
+    )
+
+    # Relationships
+    user = db.relationship("User")
+
+    post = db.relationship("Post")
 
 
 # =====================================================
@@ -144,7 +405,10 @@ class PostHistory(db.Model):
 class PasswordResetToken(db.Model):
     __tablename__ = "password_reset_tokens"
 
-    id = db.Column(db.Integer, primary_key=True)
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
 
     user_id = db.Column(
         db.Integer,

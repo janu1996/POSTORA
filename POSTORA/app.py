@@ -1480,90 +1480,110 @@ def profile():
 
     if request.method == "POST":
 
-        name = request.form.get(
-            "name", ""
-        ).strip()
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip().lower()
 
-        email = request.form.get(
-            "email", ""
-        ).strip().lower()
+        current_password = request.form.get("current_password", "")
+        new_password = request.form.get("new_password", "")
+        confirm_password = request.form.get("confirm_password", "")
 
-        current_password = request.form.get(
-            "current_password", ""
-        )
+        profile_file = request.files.get("profile_image")
+        remove_photo = request.form.get("remove_profile_image") == "yes"
 
-        new_password = request.form.get(
-            "new_password", ""
-        )
+        new_image_filename = None
 
-        confirm_password = request.form.get(
-            "confirm_password", ""
-        )
-
+        # Validate fields
         if not name or not email:
-
-            flash(
-                "Name and email are required.",
-                "danger"
-            )
+            flash("Name and email are required.", "danger")
 
         elif (
             email != user.email
             and User.query.filter_by(email=email).first()
         ):
-
-            flash(
-                "That email is already in use.",
-                "danger"
-            )
+            flash("That email is already in use.", "danger")
 
         elif new_password and not check_password_hash(
-            user.password_hash,
-            current_password
+            user.password_hash, current_password
         ):
-
-            flash(
-                "Current password is incorrect.",
-                "danger"
-            )
+            flash("Current password is incorrect.", "danger")
 
         elif new_password and len(new_password) < 8:
-
-            flash(
-                "New password must contain at least 8 characters.",
-                "danger"
-            )
+            flash("New password must contain at least 8 characters.", "danger")
 
         elif new_password and new_password != confirm_password:
-
-            flash(
-                "New passwords do not match.",
-                "danger"
-            )
+            flash("New passwords do not match.", "danger")
 
         else:
 
-            user.name = name
-            user.email = email
+            try:
 
-            if new_password:
+                # Validate and save the new profile picture
+                if profile_file and profile_file.filename:
 
-                user.password_hash = generate_password_hash(
-                    new_password
+                    if not allowed_file(profile_file.filename):
+                        raise ValueError(
+                            "Only PNG, JPG, JPEG, WEBP and GIF images are allowed."
+                        )
+
+                    new_image_filename = save_upload(
+                        profile_file,
+                        "profile"
+                    )
+
+                old_image = user.profile_image
+
+                # Update personal information
+                user.name = name
+                user.email = email
+
+                # Update password if supplied
+                if new_password:
+                    user.password_hash = generate_password_hash(
+                        new_password
+                    )
+
+                # New photo takes priority over remove option
+                if new_image_filename:
+                    user.profile_image = new_image_filename
+
+                elif remove_photo:
+                    user.profile_image = None
+
+                session["user_name"] = name
+
+                db.session.commit()
+
+                # Remove old image only after successful database commit
+                if (new_image_filename or remove_photo) and old_image:
+                    remove_upload(old_image)
+
+                flash(
+                    "Profile updated successfully.",
+                    "success"
                 )
 
-            session["user_name"] = name
+                return redirect(url_for("profile"))
 
-            db.session.commit()
+            except ValueError as error:
 
-            flash(
-                "Profile updated successfully.",
-                "success"
-            )
+                if new_image_filename:
+                    remove_upload(new_image_filename)
 
-            return redirect(
-                url_for("profile")
-            )
+                flash(str(error), "danger")
+
+            except Exception:
+
+                db.session.rollback()
+
+                if new_image_filename:
+                    remove_upload(new_image_filename)
+
+                app.logger.exception("Profile update failed")
+
+                flash(
+                    "Unable to update profile. Please try again.",
+                    "danger"
+                )
 
     return render_template(
         "profile.html",

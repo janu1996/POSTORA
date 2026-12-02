@@ -1,0 +1,211 @@
+
+{% extends "base.html" %}
+
+{% block title %}Profile & Settings | POSTORA{% endblock %}
+
+{% block content %}
+
+<section class="workspace profile-workspace">
+
+    <!-- PAGE HEADER -->
+    <div class="page-heading profile-heading">
+        <div>
+            <span class="profile-eyebrow">ACCOUNT SETTINGS</span>
+            <h1>My Profile</h1>
+            <p>Manage your personal information and account security.</p>
+        </div>
+    </div>
+
+    <div class="profile-layout">
+
+        <!-- LEFT PROFILE CARD -->
+        <aside class="profile-sidebar">
+
+            <div class="profile-avatar">
+                {{ user.name[0]|upper if user.name else 'U' }}
+            </div>
+
+            <h3>{{ user.name }}</h3>
+
+            <p class="profile-email">{{ user.email }}</p>
+
+            <div class="profile-divider"></div>
+
+            <div class="profile-account-info">
+
+                <div>
+                    <i class="fas fa-user-check"></i>
+                    <span>Account Status</span>
+                    <strong>
+                        {{ 'Verified' if user.is_verified else 'Not Verified' }}
+                    </strong>
+                </div>
+
+                <div>
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Member Since</span>
+                    <strong>
+                        {{ user.created_at.strftime('%d %b %Y') if user.created_at else 'N/A' }}
+                    </strong>
+                </div>
+
+                <div>
+                    <i class="fas fa-fingerprint"></i>
+                    <span>Account ID</span>
+                    <strong>#{{ user.id }}</strong>
+                </div>
+
+            </div>
+
+        </aside>
+
+        <!-- RIGHT PROFILE FORM -->
+        <div class="profile-main">
+
+            <form method="POST" action="{{ url_for('profile') }}">
+
+                <!-- PERSONAL INFORMATION -->
+                <div class="profile-section">
+
+                    <div class="profile-section-heading">
+                        <div class="profile-section-icon">
+                            <i class="fas fa-user"></i>
+                        </div>
+
+                        <div>
+                            <h3>Personal Information</h3>
+                            <p>Update your basic account details.</p>
+                        </div>
+                    </div>
+
+                    <div class="profile-form-grid">
+
+                        <div class="profile-field">
+                            <label for="name">Full Name</label>
+
+                            <input
+                                type="text"
+                                id="name"
+                                name="name"
+                                value="{{ user.name }}"
+                                placeholder="Enter your full name"
+                                maxlength="100"
+                                required
+                            >
+                        </div>
+
+                        <div class="profile-field">
+                            <label for="email">Email Address</label>
+
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                value="{{ user.email }}"
+                                placeholder="Enter your email"
+                                maxlength="150"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- PASSWORD SETTINGS -->
+                <div class="profile-section">
+
+                    <div class="profile-section-heading">
+                        <div class="profile-section-icon password-icon">
+                            <i class="fas fa-lock"></i>
+                        </div>
+
+                        <div>
+                            <h3>Change Password</h3>
+                            <p>Leave these fields empty if you don't want to change your password.</p>
+                        </div>
+                    </div>
+
+                    <div class="profile-password-fields">
+
+                        <div class="profile-field">
+                            <label for="current_password">
+                                Current Password
+                            </label>
+
+                            <input
+                                type="password"
+                                id="current_password"
+                                name="current_password"
+                                placeholder="Enter current password"
+                                autocomplete="current-password"
+                            >
+                        </div>
+
+                        <div class="profile-form-grid">
+
+                            <div class="profile-field">
+                                <label for="new_password">
+                                    New Password
+                                </label>
+
+                                <input
+                                    type="password"
+                                    id="new_password"
+                                    name="new_password"
+                                    placeholder="Minimum 8 characters"
+                                    minlength="8"
+                                    autocomplete="new-password"
+                                >
+                            </div>
+
+                            <div class="profile-field">
+                                <label for="confirm_password">
+                                    Confirm New Password
+                                </label>
+
+                                <input
+                                    type="password"
+                                    id="confirm_password"
+                                    name="confirm_password"
+                                    placeholder="Re-enter new password"
+                                    minlength="8"
+                                    autocomplete="new-password"
+                                >
+                            </div>
+
+                        </div>
+
+                        <div class="profile-password-tip">
+                            <i class="fas fa-shield-alt"></i>
+                            Your password must contain at least 8 characters.
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- FORM ACTIONS -->
+                <div class="profile-actions">
+
+                    <button type="reset" class="profile-reset-btn">
+                        <i class="fas fa-undo"></i>
+                        Reset
+                    </button>
+
+                    <button type="submit" class="profile-save-btn">
+                        <i class="fas fa-save"></i>
+                        Save Changes
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
