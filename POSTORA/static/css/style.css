@@ -4561,3 +4561,98 @@ body {
         height: auto !important;
     }
 }
+
+/* =====================================
+   POSTORA - HISTORY PAGE
+===================================== */
+
+.history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.history-card {
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    gap: 20px;
+    width: 100%;
+    padding: 22px 25px;
+    margin: 0 !important;
+    background: #F8F3EA;
+    border: 1px solid rgba(7, 63, 64, 0.12);
+    border-radius: 13px;
+    box-shadow: 0 4px 15px rgba(7, 63, 64, 0.05);
+    transition: transform 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.history-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(7, 63, 64, 0.09);
+}
+
+.history-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    color: #E96F3C;
+    background: #FCE6D9;
+    border-radius: 12px;
+    font-size: 18px;
+}
+
+.history-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.history-content h3 {
+    margin: 2px 0 8px;
+    color: #073F40;
+    font-family: 'Playfair Display', serif;
+    font-size: 19px;
+    font-weight: 600;
+}
+
+.history-content p {
+    margin-bottom: 13px;
+    color: #667773;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.history-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    color: #8A9690;
+    font-size: 12px;
+}
+
+.history-meta i {
+    margin-right: 5px;
+    color: #E96F3C;
+}
+
+@media (max-width: 576px) {
+    .history-card {
+        padding: 17px;
+        gap: 13px;
+    }
+
+    .history-icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    .history-meta {
+        gap: 10px;
+    }
+}

@@ -1,0 +1,121 @@
+
+{% extends "base.html" %}
+
+{% block title %}History | POSTORA{% endblock %}
+
+{% block content %}
+
+<section class="workspace">
+
+    <!-- Page Heading -->
+    <div class="page-heading">
+        <div>
+            <h1>Activity History</h1>
+            <p>Track all your recent activities in POSTORA.</p>
+        </div>
+
+        <a href="{{ url_for('content') }}" class="btn btn-postora">
+            <i class="fas fa-file-alt"></i>
+            Content Studio
+        </a>
+    </div>
+
+    <!-- History List -->
+    {% if history %}
+
+    <div class="history-list">
+
+        {% for item in history %}
+
+        <div class="history-card">
+
+            <div class="history-icon">
+
+                {% if 'created' in item.action|lower %}
+                    <i class="fas fa-plus"></i>
+
+                {% elif 'updated' in item.action|lower %}
+                    <i class="fas fa-edit"></i>
+
+                {% elif 'deleted' in item.action|lower %}
+                    <i class="fas fa-trash"></i>
+
+                {% elif 'approved' in item.action|lower %}
+                    <i class="fas fa-check"></i>
+
+                {% elif 'rejected' in item.action|lower %}
+                    <i class="fas fa-times"></i>
+
+                {% elif 'scheduled' in item.action|lower %}
+                    <i class="fas fa-calendar-alt"></i>
+
+                {% elif 'approval' in item.action|lower %}
+                    <i class="fas fa-clipboard-check"></i>
+
+                {% else %}
+                    <i class="fas fa-history"></i>
+                {% endif %}
+
+            </div>
+
+            <div class="history-content">
+
+                <h3>{{ item.action }}</h3>
+
+                <p>
+                    {{ item.details or 'No additional details available.' }}
+                </p>
+
+                <div class="history-meta">
+
+                    <span>
+                        <i class="far fa-calendar-alt"></i>
+                        {{ item.created_at.strftime('%d %b %Y') }}
+                    </span>
+
+                    <span>
+                        <i class="far fa-clock"></i>
+                        {{ item.created_at.strftime('%I:%M %p') }}
+                    </span>
+
+                    {% if item.post_id %}
+                    <span>
+                        Post ID: #{{ item.post_id }}
+                    </span>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <!-- Empty State -->
+    <div class="empty-state text-center py-5">
+
+        <i class="fas fa-history fa-3x mb-3"></i>
+
+        <h4>No Activity Yet</h4>
+
+        <p>
+            Your activities will appear here when you create,
+            update, schedule or manage your posts.
+        </p>
+
+        <a href="{{ url_for('content') }}" class="btn btn-postora">
+            Go to Content Studio
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
