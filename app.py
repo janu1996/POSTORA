@@ -928,6 +928,7 @@ def edit_post(post_id):
     )
 
 
+
 # =====================================================
 # DELETE POST
 # =====================================================
@@ -938,27 +939,30 @@ def delete_post(post_id):
 
     post = owned_post(post_id)
 
-    for media in post.media:
-        remove_upload(media.file_path)
-
+    # Preserve post details in activity history
     log_history(
         "Post deleted",
         post.title,
         None
     )
 
+    # Delete post from database
+    # Media records and files are preserved.
+    # Their post_id becomes NULL because it is nullable.
+    # Calendar and Approval records are deleted
+    # through the existing model relationships.
+
     db.session.delete(post)
     db.session.commit()
 
     flash(
-        "Post deleted successfully.",
+        "Post deleted successfully. Media files are preserved in your Media Library.",
         "success"
     )
 
     return redirect(
         url_for("content")
     )
-
 
 # =====================================================
 # MEDIA LIBRARY
@@ -1299,8 +1303,14 @@ def submit_approval(post_id):
 
         db.session.add(approval)
 
+    # Update post status
     post.status = "pending"
 
+    # Remove existing calendar schedule
+    if post.calendar_entry:
+        db.session.delete(post.calendar_entry)
+
+    # Save activity history
     log_history(
         "Submitted for approval",
         post.title,
@@ -1319,9 +1329,11 @@ def submit_approval(post_id):
     )
 
 
+
 # =====================================================
 # REVIEW APPROVAL
 # =====================================================
+
 
 @app.route("/approvals/<int:approval_id>/review", methods=["POST"])
 @login_required
@@ -1356,13 +1368,22 @@ def review_approval(approval_id):
             url_for("approvals")
         )
 
+    # Update approval details
     approval.status = action
     approval.feedback = feedback
     approval.reviewed_at = datetime.utcnow()
     approval.reviewer_id = session["user_id"]
 
+    # Synchronize post status
     approval.post.status = action
 
+    # Remove any existing calendar schedule
+    if approval.post.calendar_entry:
+        db.session.delete(
+            approval.post.calendar_entry
+        )
+
+    # Save activity history
     log_history(
         f"Post {action}",
         feedback or approval.post.title,
@@ -1379,6 +1400,7 @@ def review_approval(approval_id):
     return redirect(
         url_for("approvals")
     )
+
 
 # =====================================================
 # HISTORY
@@ -1740,8 +1762,7 @@ def reset_password(token):
 
     now = datetime.utcnow()
 
-    # Validate reset token.
-
+    # Validate reset token
     if (
         reset_record is None
         or reset_record.used_at is not None
@@ -1767,7 +1788,14 @@ def reset_password(token):
             "confirm_password", ""
         )
 
-        if len(password) < 8:
+        if not password or not confirm_password:
+
+            flash(
+                "Please fill in both password fields.",
+                "danger"
+            )
+
+        elif len(password) < 8:
 
             flash(
                 "Password must contain at least 8 characters.",
@@ -1777,7 +1805,7 @@ def reset_password(token):
         elif password != confirm_password:
 
             flash(
-                "Passwords do not match.",
+                "Passwords do not match. Please try again.",
                 "danger"
             )
 
@@ -1799,18 +1827,15 @@ def reset_password(token):
                     url_for("forgot_password")
                 )
 
-            # Update password securely.
-
+            # Update password securely
             user.password_hash = generate_password_hash(
                 password
             )
 
-            # Mark current token as used.
-
+            # Mark current token as used
             reset_record.used_at = datetime.utcnow()
 
-            # Invalidate all other outstanding tokens.
-
+            # Invalidate other unused tokens
             other_tokens = PasswordResetToken.query.filter(
                 PasswordResetToken.user_id == user.id,
                 PasswordResetToken.id != reset_record.id,
@@ -1818,7 +1843,6 @@ def reset_password(token):
             ).all()
 
             for item in other_tokens:
-
                 item.used_at = datetime.utcnow()
 
             db.session.commit()
@@ -1832,8 +1856,10 @@ def reset_password(token):
                 url_for("login")
             )
 
+    # Important: Pass token to the template
     return render_template(
-        "reset_password.html"
+        "reset_password.html",
+        token=token
     )
 
 
