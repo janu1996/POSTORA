@@ -7545,3 +7545,87 @@ button {
         height: 43px;
     }
 }
+
+
+/* ==========================================
+   POSTORA - EMAIL OTP VERIFICATION
+========================================== */
+
+.otp-form-wrap {
+    max-width: 460px;
+}
+
+.otp-form-wrap .form-intro {
+    margin-bottom: 28px;
+    line-height: 1.8;
+}
+
+.otp-form-wrap .auth-field {
+    margin-bottom: 12px;
+}
+
+.otp-form-wrap .input-shell {
+    min-height: 56px;
+}
+
+.otp-form-wrap .input-shell input {
+    letter-spacing: 5px;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.otp-hint {
+    color: #81877E;
+    font-size: 11px;
+    margin: 8px 0 18px;
+}
+
+.otp-hint i {
+    color: #B95D37;
+    margin-right: 5px;
+}
+
+.otp-form-wrap .botanical-submit {
+    margin-top: 8px;
+}
+
+.otp-resend-section {
+    text-align: center;
+    margin-top: 24px;
+    color: #77766D;
+    font-size: 12px;
+}
+
+.otp-resend-form {
+    margin-top: 7px;
+}
+
+.otp-resend-button {
+    border: none;
+    background: transparent;
+    color: #B95D37;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.otp-resend-button:hover {
+    color: #073F40;
+}
+
+.otp-resend-button i {
+    margin-right: 5px;
+}
+
+.otp-form-wrap .auth-switch {
+    margin-top: 24px;
+}
+
+@media (max-width: 680px) {
+    .otp-form-wrap {
+        max-width: 440px;
+        width: 100%;
+    }
+}

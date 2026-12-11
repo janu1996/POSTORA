@@ -1,0 +1,222 @@
+
+{% extends "base.html" %}
+
+{% block title %}Verify Email | POSTORA{% endblock %}
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+
+<section class="botanical-auth">
+
+    <!-- LEFT VISUAL SECTION -->
+    <div class="auth-visual">
+
+        <div class="auth-brand">
+            POSTORA<span>.</span>
+        </div>
+
+        <div class="auth-visual-copy">
+
+            <span class="eyebrow">YOUR CREATIVE SPACE</span>
+
+            <h1>
+                One step<br>
+                closer to<br>
+                <em>your growth.</em>
+            </h1>
+
+            <p>
+                Your ideas deserve a beautiful place to grow.
+                Verify your email and start creating your
+                social media journey with POSTORA.
+            </p>
+
+            <div class="visual-caption">
+                <span class="caption-line"></span>
+                <span>VERIFY · CREATE · GROW</span>
+            </div>
+
+        </div>
+
+        <div class="leaf-branch branch-one">
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+        </div>
+
+        <div class="leaf-branch branch-two">
+            <span></span><span></span><span></span>
+            <span></span><span></span>
+        </div>
+
+        <div class="visual-bottom">
+            <span>POSTORA CREATIVE STUDIO</span>
+            <span>03 / 03</span>
+        </div>
+
+    </div>
+
+
+    <!-- RIGHT FORM SECTION -->
+    <div class="auth-form-side">
+
+        <div class="auth-form-wrap otp-form-wrap">
+
+            <div class="mobile-auth-brand">
+                POSTORA<span>.</span>
+            </div>
+
+            <span class="form-eyebrow">EMAIL VERIFICATION</span>
+
+            <h2>
+                Verify your<br>
+                <em>email address.</em>
+            </h2>
+
+            <p class="form-intro">
+                Enter the 6-digit verification code sent to
+                your registered email address to activate
+                your POSTORA account.
+            </p>
+
+            <form method="POST" action="{{ url_for('verify_otp') }}">
+
+                <div class="auth-field">
+
+                    <label for="otp">VERIFICATION CODE</label>
+
+                    <div class="input-shell">
+
+                        <i class="fa-solid fa-shield-halved"></i>
+
+                        <input
+                            type="text"
+                            id="otp"
+                            name="otp"
+                            placeholder="Enter 6-digit OTP"
+                            maxlength="6"
+                            minlength="6"
+                            pattern="[0-9]{6}"
+                            inputmode="numeric"
+                            autocomplete="one-time-code"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+                <div class="otp-timer-box">
+
+                    <i class="fa-regular fa-clock"></i>
+
+                    <span id="otp-timer">
+                        Checking OTP expiry...
+                    </span>
+
+                </div>
+
+                <button type="submit" class="botanical-submit">
+                    Verify My Email
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+
+            </form>
+
+
+            <div class="otp-resend-section">
+
+                <span>Didn't receive the code?</span>
+
+                <form
+                    method="POST"
+                    action="{{ url_for('resend_otp') }}"
+                    class="otp-resend-form"
+                >
+
+                    <button type="submit" class="otp-resend-button">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        Resend OTP
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <div class="auth-switch">
+                Already verified?
+                <a href="{{ url_for('login') }}">Sign in</a>
+            </div>
+
+            <a href="{{ url_for('home') }}" class="auth-back">
+                <i class="fa-solid fa-arrow-left"></i>
+                Back to home
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<script>
+    const expiryTime = {{ otp_expires_at | tojson }};
+    const timerElement = document.getElementById("otp-timer");
+    const otpInput = document.getElementById("otp");
+
+    function updateOtpTimer() {
+
+        if (!expiryTime) {
+            timerElement.textContent = "OTP expired. Please request a new OTP.";
+            timerElement.classList.add("otp-expired");
+            otpInput.disabled = true;
+            return;
+        }
+
+        const expiry = new Date(expiryTime).getTime();
+        const now = Date.now();
+
+        const remaining = Math.max(
+            0,
+            Math.floor((expiry - now) / 1000)
+        );
+
+        if (remaining <= 0) {
+
+            timerElement.textContent =
+                "OTP expired. Please request a new OTP.";
+
+            timerElement.classList.add("otp-expired");
+            otpInput.disabled = true;
+
+            return;
+        }
+
+        const minutes = Math.floor(remaining / 60);
+        const seconds = remaining % 60;
+
+        timerElement.textContent =
+            `OTP expires in ${minutes}:${String(seconds).padStart(2, "0")}`;
+
+        timerElement.classList.remove("otp-expired");
+    }
+
+    updateOtpTimer();
+
+    const otpTimerInterval = setInterval(() => {
+
+        updateOtpTimer();
+
+        if (
+            !expiryTime ||
+            Date.now() >= new Date(expiryTime).getTime()
+        ) {
+            clearInterval(otpTimerInterval);
+        }
+
+    }, 1000);
+</script>
+
+{% endblock %}

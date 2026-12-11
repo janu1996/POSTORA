@@ -1,4 +1,3 @@
-
 from datetime import datetime
 
 from extensions import db
@@ -32,7 +31,29 @@ class User(db.Model):
     is_verified = db.Column(
         db.Boolean,
         nullable=False,
-        default=True
+        default=False
+    )
+
+    # Registration OTP fields
+    otp_hash = db.Column(
+        db.String(255),
+        nullable=True
+    )
+
+    otp_expires_at = db.Column(
+        db.DateTime,
+        nullable=True
+    )
+
+    otp_attempts = db.Column(
+        db.Integer,
+        nullable=False,
+        default=0
+    )
+
+    otp_last_sent_at = db.Column(
+        db.DateTime,
+        nullable=True
     )
 
     created_at = db.Column(
@@ -100,7 +121,6 @@ class Brand(db.Model):
         default=datetime.utcnow
     )
 
-    # Relationships
     user = db.relationship(
         "User",
         back_populates="brands"
@@ -174,7 +194,6 @@ class Post(db.Model):
         onupdate=datetime.utcnow
     )
 
-    # Relationships
     user = db.relationship(
         "User",
         back_populates="posts"
@@ -185,7 +204,6 @@ class Post(db.Model):
         back_populates="posts"
     )
 
-    # One post can have multiple media files
     media = db.relationship(
         "Media",
         back_populates="post",
@@ -249,7 +267,6 @@ class Media(db.Model):
         default=datetime.utcnow
     )
 
-    # Relationships
     user = db.relationship(
         "User",
         back_populates="media_files"
@@ -345,7 +362,6 @@ class Approval(db.Model):
         db.DateTime
     )
 
-    # Relationships
     post = db.relationship(
         "Post",
         back_populates="approvals"
@@ -392,7 +408,6 @@ class PostHistory(db.Model):
         default=datetime.utcnow
     )
 
-    # Relationships
     user = db.relationship("User")
 
     post = db.relationship("Post")

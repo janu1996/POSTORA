@@ -146,7 +146,7 @@ def remove_upload(filename):
 
 
 # =====================================================
-# EMAIL HELPER
+# EMAIL HELPERS
 # =====================================================
 
 def send_reset_email(recipient_email, reset_url):
@@ -195,6 +195,70 @@ POSTORA Team
         server.send_message(message)
 
 
+def send_registration_otp_email(recipient_email, otp):
+
+    smtp_user = app.config.get("SMTP_USER")
+    smtp_password = app.config.get("SMTP_PASSWORD")
+
+    if not smtp_user or not smtp_password:
+        raise RuntimeError(
+            "SMTP credentials are not configured in .env"
+        )
+
+    message = EmailMessage()
+
+    message["Subject"] = "POSTORA - Email Verification OTP"
+    message["From"] = (
+        app.config.get("MAIL_FROM") or smtp_user
+    )
+    message["To"] = recipient_email
+
+    message.set_content(
+        f"""Hello,
+
+Thank you for registering with POSTORA.
+
+Your email verification OTP is:
+
+{otp}
+
+This OTP is valid for 5 minutes.
+
+Do not share this OTP with anyone.
+
+POSTORA Team
+"""
+    )
+
+    with smtplib.SMTP(
+        app.config.get("SMTP_HOST", "smtp.gmail.com"),
+        app.config.get("SMTP_PORT", 587),
+        timeout=20
+    ) as server:
+
+        server.starttls()
+        server.login(smtp_user, smtp_password)
+        server.send_message(message)
+
+
+def generate_registration_otp(user):
+
+    otp = f"{secrets.randbelow(1000000):06d}"
+
+    user.otp_hash = hashlib.sha256(
+        otp.encode("utf-8")
+    ).hexdigest()
+
+    user.otp_expires_at = (
+        datetime.utcnow() + timedelta(minutes=5)
+    )
+
+    user.otp_attempts = 0
+    user.otp_last_sent_at = datetime.utcnow()
+
+    return otp
+
+
 # =====================================================
 # HOME
 # =====================================================
@@ -218,28 +282,24 @@ def register():
     if request.method == "POST":
 
         name = request.form.get("name", "").strip()
+
         email = request.form.get(
             "email", ""
         ).strip().lower()
 
         password = request.form.get("password", "")
+
         confirm = request.form.get(
             "confirm_password", ""
         )
 
         if not all([name, email, password, confirm]):
 
-            flash(
-                "Please fill all fields.",
-                "danger"
-            )
+            flash("Please fill all fields.", "danger")
 
         elif password != confirm:
 
-            flash(
-                "Passwords do not match.",
-                "danger"
-            )
+            flash("Passwords do not match.", "danger")
 
         elif len(password) < 8:
 
@@ -261,20 +321,270 @@ def register():
                 name=name,
                 email=email,
                 password_hash=generate_password_hash(password),
-                is_verified=True
+                is_verified=False
             )
 
-            db.session.add(user)
-            db.session.commit()
+            otp = generate_registration_otp(user)
 
-            flash(
-                "Account created successfully. Please login.",
-                "success"
-            )
+            try:
 
-            return redirect(url_for("login"))
+                db.session.add(user)
+                db.session.commit()
+
+                session["pending_verification_user_id"] = user.id
+
+                send_registration_otp_email(
+                    user.email,
+                    otp
+                )
+
+                flash(
+                    "A 6-digit verification OTP has been sent to your email.",
+                    "success"
+                )
+
+                return redirect(url_for("verify_otp"))
+
+            except Exception:
+
+                db.session.rollback()
+
+                app.logger.exception(
+                    "Registration or OTP email sending failed"
+                )
+
+                flash(
+                    "Registration could not be completed. Please check your email configuration and try again.",
+                    "danger"
+                )
 
     return render_template("register.html")
+
+
+# =====================================================
+# VERIFY EMAIL OTP
+# =====================================================
+
+@app.route("/verify-otp", methods=["GET", "POST"])
+def verify_otp():
+
+    pending_user_id = session.get(
+        "pending_verification_user_id"
+    )
+
+    if not pending_user_id:
+
+        flash(
+            "Please register first to verify your email.",
+            "warning"
+        )
+
+        return redirect(url_for("register"))
+
+    user = db.session.get(User, pending_user_id)
+
+    if not user:
+
+        session.pop(
+            "pending_verification_user_id",
+            None
+        )
+
+        flash(
+            "User account not found. Please register again.",
+            "danger"
+        )
+
+        return redirect(url_for("register"))
+
+    if user.is_verified:
+
+        session.pop(
+            "pending_verification_user_id",
+            None
+        )
+
+        flash(
+            "Your email is already verified. Please login.",
+            "success"
+        )
+
+        return redirect(url_for("login"))
+
+    if request.method == "POST":
+
+        entered_otp = request.form.get(
+            "otp", ""
+        ).strip()
+
+        if (
+            not entered_otp
+            or len(entered_otp) != 6
+            or not entered_otp.isdigit()
+        ):
+
+            flash(
+                "Please enter a valid 6-digit OTP.",
+                "danger"
+            )
+
+        elif not user.otp_hash or not user.otp_expires_at:
+
+            flash(
+                "No active OTP found. Please request a new OTP.",
+                "warning"
+            )
+
+        elif datetime.utcnow() > user.otp_expires_at:
+
+            flash(
+                "OTP has expired. Please request a new OTP.",
+                "warning"
+            )
+
+        elif user.otp_attempts >= 5:
+
+            flash(
+                "Maximum OTP attempts reached. Please request a new OTP.",
+                "danger"
+            )
+
+        else:
+
+            entered_hash = hashlib.sha256(
+                entered_otp.encode("utf-8")
+            ).hexdigest()
+
+            user.otp_attempts += 1
+
+            if not secrets.compare_digest(
+                entered_hash,
+                user.otp_hash
+            ):
+
+                db.session.commit()
+
+                flash(
+                    "Incorrect OTP. Please try again.",
+                    "danger"
+                )
+
+            else:
+
+                user.is_verified = True
+                user.otp_hash = None
+                user.otp_expires_at = None
+                user.otp_attempts = 0
+                user.otp_last_sent_at = None
+
+                db.session.commit()
+
+                session.pop(
+                    "pending_verification_user_id",
+                    None
+                )
+
+                flash(
+                    "Email verified successfully. You can now login.",
+                    "success"
+                )
+
+                return redirect(url_for("login"))
+
+    return render_template(
+    "verify_otp.html",
+    otp_expires_at=(
+        user.otp_expires_at.strftime("%Y-%m-%dT%H:%M:%SZ")
+        if user.otp_expires_at else None
+    )
+)
+
+
+# =====================================================
+# RESEND OTP
+# =====================================================
+
+@app.route("/resend-otp", methods=["POST"])
+def resend_otp():
+
+    pending_user_id = session.get(
+        "pending_verification_user_id"
+    )
+
+    if not pending_user_id:
+
+        flash(
+            "Please register first.",
+            "warning"
+        )
+
+        return redirect(url_for("register"))
+
+    user = db.session.get(User, pending_user_id)
+
+    if not user or user.is_verified:
+
+        session.pop(
+            "pending_verification_user_id",
+            None
+        )
+
+        flash(
+            "No pending email verification found.",
+            "warning"
+        )
+
+        return redirect(url_for("login"))
+
+    now = datetime.utcnow()
+
+    if user.otp_last_sent_at:
+
+        elapsed = (
+            now - user.otp_last_sent_at
+        ).total_seconds()
+
+        if elapsed < 60:
+
+            remaining = int(60 - elapsed)
+
+            flash(
+                f"Please wait {remaining} seconds before requesting another OTP.",
+                "warning"
+            )
+
+            return redirect(url_for("verify_otp"))
+
+    try:
+
+        otp = generate_registration_otp(user)
+
+        db.session.commit()
+
+        send_registration_otp_email(
+            user.email,
+            otp
+        )
+
+        flash(
+            "A new OTP has been sent to your email.",
+            "success"
+        )
+
+    except Exception:
+
+        db.session.rollback()
+
+        app.logger.exception(
+            "Resending registration OTP failed"
+        )
+
+        flash(
+            "Could not send OTP. Please try again later.",
+            "danger"
+        )
+
+    return redirect(url_for("verify_otp"))
 
 
 # =====================================================
@@ -302,22 +612,21 @@ def login():
 
             if not user.is_verified:
 
+                session["pending_verification_user_id"] = user.id
+
                 flash(
-                    "Please verify your email first.",
+                    "Please verify your email before logging in.",
                     "warning"
                 )
 
-                return redirect(url_for("login"))
+                return redirect(url_for("verify_otp"))
 
             session.clear()
 
             session["user_id"] = user.id
             session["user_name"] = user.name
 
-            flash(
-                "Welcome back!",
-                "success"
-            )
+            flash("Welcome back!", "success")
 
             return redirect(url_for("dashboard"))
 
@@ -581,6 +890,7 @@ def delete_brand(brand_id):
 
     return redirect(url_for("brands"))
 
+
 # =====================================================
 # CONTENT STUDIO
 # =====================================================
@@ -599,7 +909,6 @@ def content():
         "content.html",
         posts=posts
     )
-
 
 
 # =====================================================
@@ -653,14 +962,10 @@ def create_post():
             "status", "draft"
         ).strip().lower()
 
-        # Validate selected brand
-
         brand = Brand.query.filter_by(
             id=brand_id,
             user_id=user_id
         ).first()
-
-        # Validate required fields
 
         if not title or not caption or not brand:
 
@@ -695,8 +1000,6 @@ def create_post():
 
             try:
 
-                # Create post
-
                 post = Post(
                     user_id=user_id,
                     brand_id=brand.id,
@@ -709,8 +1012,6 @@ def create_post():
 
                 db.session.add(post)
                 db.session.flush()
-
-                # Save uploaded image
 
                 upload = request.files.get("media_file")
 
@@ -732,8 +1033,6 @@ def create_post():
                     )
 
                     db.session.add(media)
-
-                # Create approval request if pending
 
                 if status == "pending":
 
@@ -816,7 +1115,6 @@ def create_post():
         brands=brands,
         post=None
     )
-
 
 
 # =====================================================
@@ -928,7 +1226,6 @@ def edit_post(post_id):
     )
 
 
-
 # =====================================================
 # DELETE POST
 # =====================================================
@@ -939,18 +1236,11 @@ def delete_post(post_id):
 
     post = owned_post(post_id)
 
-    # Preserve post details in activity history
     log_history(
         "Post deleted",
         post.title,
         None
     )
-
-    # Delete post from database
-    # Media records and files are preserved.
-    # Their post_id becomes NULL because it is nullable.
-    # Calendar and Approval records are deleted
-    # through the existing model relationships.
 
     db.session.delete(post)
     db.session.commit()
@@ -963,6 +1253,7 @@ def delete_post(post_id):
     return redirect(
         url_for("content")
     )
+
 
 # =====================================================
 # MEDIA LIBRARY
@@ -1303,14 +1594,11 @@ def submit_approval(post_id):
 
         db.session.add(approval)
 
-    # Update post status
     post.status = "pending"
 
-    # Remove existing calendar schedule
     if post.calendar_entry:
         db.session.delete(post.calendar_entry)
 
-    # Save activity history
     log_history(
         "Submitted for approval",
         post.title,
@@ -1329,11 +1617,9 @@ def submit_approval(post_id):
     )
 
 
-
 # =====================================================
 # REVIEW APPROVAL
 # =====================================================
-
 
 @app.route("/approvals/<int:approval_id>/review", methods=["POST"])
 @login_required
@@ -1368,22 +1654,18 @@ def review_approval(approval_id):
             url_for("approvals")
         )
 
-    # Update approval details
     approval.status = action
     approval.feedback = feedback
     approval.reviewed_at = datetime.utcnow()
     approval.reviewer_id = session["user_id"]
 
-    # Synchronize post status
     approval.post.status = action
 
-    # Remove any existing calendar schedule
     if approval.post.calendar_entry:
         db.session.delete(
             approval.post.calendar_entry
         )
 
-    # Save activity history
     log_history(
         f"Post {action}",
         feedback or approval.post.title,
@@ -1514,7 +1796,6 @@ def profile():
 
         new_image_filename = None
 
-        # Validate fields
         if not name or not email:
             flash("Name and email are required.", "danger")
 
@@ -1539,7 +1820,6 @@ def profile():
 
             try:
 
-                # Validate and save the new profile picture
                 if profile_file and profile_file.filename:
 
                     if not allowed_file(profile_file.filename):
@@ -1554,17 +1834,14 @@ def profile():
 
                 old_image = user.profile_image
 
-                # Update personal information
                 user.name = name
                 user.email = email
 
-                # Update password if supplied
                 if new_password:
                     user.password_hash = generate_password_hash(
                         new_password
                     )
 
-                # New photo takes priority over remove option
                 if new_image_filename:
                     user.profile_image = new_image_filename
 
@@ -1575,7 +1852,6 @@ def profile():
 
                 db.session.commit()
 
-                # Remove old image only after successful database commit
                 if (new_image_filename or remove_photo) and old_image:
                     remove_upload(old_image)
 
@@ -1668,8 +1944,6 @@ def forgot_password():
 
             now = datetime.utcnow()
 
-            # Invalidate previous unused reset tokens.
-
             previous_tokens = (
                 PasswordResetToken.query.filter_by(
                     user_id=user.id,
@@ -1678,10 +1952,7 @@ def forgot_password():
             )
 
             for old_token in previous_tokens:
-
                 old_token.used_at = now
-
-            # Generate secure random token.
 
             raw_token = secrets.token_urlsafe(32)
 
@@ -1762,7 +2033,6 @@ def reset_password(token):
 
     now = datetime.utcnow()
 
-    # Validate reset token
     if (
         reset_record is None
         or reset_record.used_at is not None
@@ -1827,15 +2097,12 @@ def reset_password(token):
                     url_for("forgot_password")
                 )
 
-            # Update password securely
             user.password_hash = generate_password_hash(
                 password
             )
 
-            # Mark current token as used
             reset_record.used_at = datetime.utcnow()
 
-            # Invalidate other unused tokens
             other_tokens = PasswordResetToken.query.filter(
                 PasswordResetToken.user_id == user.id,
                 PasswordResetToken.id != reset_record.id,
@@ -1856,7 +2123,6 @@ def reset_password(token):
                 url_for("login")
             )
 
-    # Important: Pass token to the template
     return render_template(
         "reset_password.html",
         token=token
