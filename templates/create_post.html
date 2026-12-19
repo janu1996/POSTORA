@@ -1,5 +1,6 @@
 
 {% extends "base.html" %}
+
 {% block title %}Create Post | POSTORA{% endblock %}
 
 {% block content %}
@@ -25,34 +26,48 @@
                 <span class="form-section-icon">
                     <i class="fa-solid fa-pen-nib"></i>
                 </span>
+
                 <div>
                     <h2>Post Details</h2>
                     <p>Give your content its identity.</p>
                 </div>
             </div>
 
-            <form method="POST"
-                  action="{{ url_for('create_post') }}"
-                  enctype="multipart/form-data">
+            <form
+                method="POST"
+                action="{{ url_for('create_post') }}"
+                enctype="multipart/form-data">
 
                 <div class="form-group">
                     <label for="title">POST TITLE *</label>
-                    <input type="text" id="title" name="title"
-                           class="form-control"
-                           placeholder="Example: Introducing our new collection"
-                           maxlength="200" required>
+
+                    <input
+                        type="text"
+                        id="title"
+                        name="title"
+                        class="form-control"
+                        placeholder="Example: Introducing our new collection"
+                        maxlength="200"
+                        required>
                 </div>
 
                 <div class="form-group">
                     <label for="brand_id">SELECT BRAND *</label>
-                    <select id="brand_id" name="brand_id"
-                            class="form-select" required>
+
+                    <select
+                        id="brand_id"
+                        name="brand_id"
+                        class="form-select"
+                        required>
+
                         <option value="">Choose a brand</option>
+
                         {% for brand in brands %}
                         <option value="{{ brand.id }}">
                             {{ brand.brand_name }}
                         </option>
                         {% endfor %}
+
                     </select>
                 </div>
 
@@ -62,8 +77,12 @@
                     <div class="platform-options">
 
                         <label class="platform-option">
-                            <input type="radio" name="platform"
-                                   value="instagram" required>
+                            <input
+                                type="radio"
+                                name="platform"
+                                value="instagram"
+                                required>
+
                             <span>
                                 <i class="fa-brands fa-instagram"></i>
                                 Instagram
@@ -71,8 +90,12 @@
                         </label>
 
                         <label class="platform-option">
-                            <input type="radio" name="platform"
-                                   value="facebook" required>
+                            <input
+                                type="radio"
+                                name="platform"
+                                value="facebook"
+                                required>
+
                             <span>
                                 <i class="fa-brands fa-facebook"></i>
                                 Facebook
@@ -80,8 +103,12 @@
                         </label>
 
                         <label class="platform-option">
-                            <input type="radio" name="platform"
-                                   value="linkedin" required>
+                            <input
+                                type="radio"
+                                name="platform"
+                                value="linkedin"
+                                required>
+
                             <span>
                                 <i class="fa-brands fa-linkedin"></i>
                                 LinkedIn
@@ -93,12 +120,15 @@
 
                 <div class="form-group">
                     <label for="caption">CAPTION *</label>
-                    <textarea id="caption" name="caption"
-                              class="form-control caption-editor"
-                              rows="7"
-                              maxlength="5000"
-                              placeholder="Write something meaningful for your audience..."
-                              required></textarea>
+
+                    <textarea
+                        id="caption"
+                        name="caption"
+                        class="form-control caption-editor"
+                        rows="7"
+                        maxlength="5000"
+                        placeholder="Write something meaningful for your audience..."
+                        required></textarea>
 
                     <div class="character-count">
                         <span id="captionCount">0</span> / 5000 characters
@@ -107,10 +137,13 @@
 
                 <div class="form-group">
                     <label for="hashtags">HASHTAGS</label>
-                    <textarea id="hashtags" name="hashtags"
-                              class="form-control"
-                              rows="2"
-                              placeholder="#YourBrand #CreativeContent #POSTORA"></textarea>
+
+                    <textarea
+                        id="hashtags"
+                        name="hashtags"
+                        class="form-control"
+                        rows="2"
+                        placeholder="#YourBrand #CreativeContent #POSTORA"></textarea>
 
                     <small class="field-hint">
                         Separate hashtags using spaces.
@@ -121,56 +154,78 @@
                     <label for="media_file">UPLOAD POST MEDIA</label>
 
                     <div class="post-upload-area">
+
                         <i class="fa-solid fa-cloud-arrow-up"></i>
+
                         <h3>Choose an image</h3>
+
                         <p>PNG, JPG, JPEG, WEBP or GIF · Maximum 10 MB</p>
 
-                        <input type="file" id="media_file"
-                               name="media_file"
-                               class="form-control"
-                               accept=".png,.jpg,.jpeg,.webp,.gif,image/*">
+                        <input
+                            type="file"
+                            id="media_file"
+                            name="media_file"
+                            class="form-control"
+                            accept=".png,.jpg,.jpeg,.webp,.gif,image/*">
+
                     </div>
 
-                    <img id="uploadPreview"
-                         class="upload-preview"
-                         alt="Selected image preview"
-                         hidden>
+                    <img
+                        id="uploadPreview"
+                        class="upload-preview"
+                        alt="Selected image preview"
+                        hidden>
+
                 </div>
 
                 <div class="form-group mb-4">
+
                     <label for="status" class="form-label">
                         SAVE AS
                     </label>
 
-                    <select name="status"
-                            id="status"
-                            class="form-select"
-                            required>
+                    <select
+                        name="status"
+                        id="status"
+                        class="form-select"
+                        required>
 
-                        <option value="draft" selected>Draft</option>
-                        <option value="pending">Submit for Approval</option>
-                        <option value="published">Published</option>
+                        <option value="draft" selected>
+                            Draft
+                        </option>
+
+                        <option value="published">
+                            Published
+                        </option>
 
                     </select>
 
                     <small class="text-muted">
-                        Choose whether to save as a draft, submit for approval,
-                        or mark as published.
+                        Save your post as a draft or mark it as published.
+                        To request approval, select a reviewer from Content Studio.
                     </small>
+
                 </div>
 
                 <div class="form-actions">
-                    <a href="{{ url_for('content') }}"
-                       class="btn-outline-postora">
+
+                    <a
+                        href="{{ url_for('content') }}"
+                        class="btn-outline-postora">
+
                         Cancel
+
                     </a>
 
                     <button type="submit" class="btn-postora">
-                        <i class="fa-solid fa-floppy-disk"></i> Save Post
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        Save Post
                     </button>
+
                 </div>
 
             </form>
+
         </section>
 
         <aside class="editor-guidance">
@@ -192,8 +247,10 @@
 
             <div class="editor-tip">
                 <i class="fa-solid fa-lightbulb"></i>
+
                 <div>
                     <h3>Content tip</h3>
+
                     <p>
                         A strong opening line can make your audience
                         stop scrolling.
@@ -201,156 +258,208 @@
                 </div>
             </div>
 
+            <!-- CONTENT CREATOR GUIDE -->
 
-<!-- CONTENT CREATOR GUIDE -->
-<div class="content-creator-guide">
+            <div class="content-creator-guide">
 
-    <div class="guide-heading">
-        <i class="fa-solid fa-seedling"></i>
-        <h3>Content Creator's Guide</h3>
-    </div>
+                <div class="guide-heading">
+                    <i class="fa-solid fa-seedling"></i>
+                    <h3>Content Creator's Guide</h3>
+                </div>
 
-    <div class="creator-tip">
-        <span class="tip-number">01</span>
-        <div>
-            <h4>Know Your Audience</h4>
-            <p>Create content that connects with the people you want to reach.</p>
-        </div>
-    </div>
+                <div class="creator-tip">
+                    <span class="tip-number">01</span>
 
-    <div class="creator-tip">
-        <span class="tip-number">02</span>
-        <div>
-            <h4>Keep It Simple</h4>
-            <p>Use short sentences and a clear message. Make every word count.</p>
-        </div>
-    </div>
+                    <div>
+                        <h4>Know Your Audience</h4>
+                        <p>
+                            Create content that connects with the people you want to reach.
+                        </p>
+                    </div>
+                </div>
 
-    <div class="creator-tip">
-        <span class="tip-number">03</span>
-        <div>
-            <h4>Choose Relevant Hashtags</h4>
-            <p>Use meaningful hashtags related to your brand, topic and audience.</p>
-        </div>
-    </div>
+                <div class="creator-tip">
+                    <span class="tip-number">02</span>
 
-    <div class="creator-tip">
-        <span class="tip-number">04</span>
-        <div>
-            <h4>Use Quality Visuals</h4>
-            <p>Choose clear, attractive images that match your brand identity.</p>
-        </div>
-    </div>
+                    <div>
+                        <h4>Keep It Simple</h4>
+                        <p>
+                            Use short sentences and a clear message. Make every word count.
+                        </p>
+                    </div>
+                </div>
 
-    <div class="creator-tip">
-        <span class="tip-number">05</span>
-        <div>
-            <h4>End With a Call to Action</h4>
-            <p>Invite your audience to comment, share, explore or get in touch.</p>
-        </div>
-    </div>
+                <div class="creator-tip">
+                    <span class="tip-number">03</span>
 
-    <div class="platform-guide">
-        <h3><i class="fa-solid fa-share-nodes"></i> Platform Quick Guide</h3>
+                    <div>
+                        <h4>Choose Relevant Hashtags</h4>
+                        <p>
+                            Use meaningful hashtags related to your brand, topic and audience.
+                        </p>
+                    </div>
+                </div>
 
-        <div>
-            <i class="fa-brands fa-instagram"></i>
-            <p><strong>Instagram</strong><br>Focus on visuals, reels and engaging captions.</p>
-        </div>
+                <div class="creator-tip">
+                    <span class="tip-number">04</span>
 
-        <div>
-            <i class="fa-brands fa-facebook"></i>
-            <p><strong>Facebook</strong><br>Share relatable stories and encourage conversations.</p>
-        </div>
+                    <div>
+                        <h4>Use Quality Visuals</h4>
+                        <p>
+                            Choose clear, attractive images that match your brand identity.
+                        </p>
+                    </div>
+                </div>
 
-        <div>
-            <i class="fa-brands fa-linkedin"></i>
-            <p><strong>LinkedIn</strong><br>Share professional insights and industry knowledge.</p>
-        </div>
-    </div>
+                <div class="creator-tip">
+                    <span class="tip-number">05</span>
 
-    <div class="creator-reminder">
-        <i class="fa-solid fa-lightbulb"></i>
-        <p><strong>Remember:</strong> Consistency builds recognition. Keep your content aligned with your brand voice.</p>
-    </div>
+                    <div>
+                        <h4>End With a Call to Action</h4>
+                        <p>
+                            Invite your audience to comment, share, explore or get in touch.
+                        </p>
+                    </div>
+                </div>
 
-</div>
+                <div class="platform-guide">
 
+                    <h3>
+                        <i class="fa-solid fa-share-nodes"></i>
+                        Platform Quick Guide
+                    </h3>
 
-            <!-- Botanical Illustration -->
+                    <div>
+                        <i class="fa-brands fa-instagram"></i>
+                        <p>
+                            <strong>Instagram</strong><br>
+                            Focus on visuals, reels and engaging captions.
+                        </p>
+                    </div>
+
+                    <div>
+                        <i class="fa-brands fa-facebook"></i>
+                        <p>
+                            <strong>Facebook</strong><br>
+                            Share relatable stories and encourage conversations.
+                        </p>
+                    </div>
+
+                    <div>
+                        <i class="fa-brands fa-linkedin"></i>
+                        <p>
+                            <strong>LinkedIn</strong><br>
+                            Share professional insights and industry knowledge.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="creator-reminder">
+                    <i class="fa-solid fa-lightbulb"></i>
+
+                    <p>
+                        <strong>Remember:</strong>
+                        Consistency builds recognition.
+                        Keep your content aligned with your brand voice.
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- BOTANICAL ILLUSTRATION -->
+
             <div class="postora-botanical" aria-hidden="true">
-                <svg viewBox="0 0 320 210"
-                     xmlns="http://www.w3.org/2000/svg">
 
-                    <path d="M155 210 C150 165 165 120 205 70"
-                          fill="none"
-                          stroke="#BDE9DF"
-                          stroke-width="2"
-                          opacity=".8"/>
+                <svg
+                    viewBox="0 0 320 210"
+                    xmlns="http://www.w3.org/2000/svg">
 
-                    <path d="M160 210 C145 170 115 130 75 100"
-                          fill="none"
-                          stroke="#BDE9DF"
-                          stroke-width="2"
-                          opacity=".8"/>
+                    <path
+                        d="M155 210 C150 165 165 120 205 70"
+                        fill="none"
+                        stroke="#BDE9DF"
+                        stroke-width="2"
+                        opacity=".8"/>
 
-                    <path d="M174 155 C215 140 240 115 244 85
-                             C205 87 179 110 174 155Z"
-                          fill="#BDE9DF"
-                          opacity=".8"/>
+                    <path
+                        d="M160 210 C145 170 115 130 75 100"
+                        fill="none"
+                        stroke="#BDE9DF"
+                        stroke-width="2"
+                        opacity=".8"/>
 
-                    <path d="M145 135 C105 125 85 100 85 70
-                             C122 75 145 98 145 135Z"
-                          fill="#BDE9DF"
-                          opacity=".65"/>
+                    <path
+                        d="M174 155 C215 140 240 115 244 85
+                           C205 87 179 110 174 155Z"
+                        fill="#BDE9DF"
+                        opacity=".8"/>
 
-                    <path d="M188 112 C215 90 220 60 208 38
-                             C180 60 174 85 188 112Z"
-                          fill="#E96F3C"
-                          opacity=".85"/>
+                    <path
+                        d="M145 135 C105 125 85 100 85 70
+                           C122 75 145 98 145 135Z"
+                        fill="#BDE9DF"
+                        opacity=".65"/>
 
-                    <path d="M123 111 C95 80 60 72 38 83
-                             C60 112 90 123 123 111Z"
-                          fill="#BDE9DF"
-                          opacity=".7"/>
+                    <path
+                        d="M188 112 C215 90 220 60 208 38
+                           C180 60 174 85 188 112Z"
+                        fill="#E96F3C"
+                        opacity=".85"/>
 
-                    <path d="M204 75 C230 55 260 55 279 70
-                             C257 91 230 94 204 75Z"
-                          fill="#BDE9DF"
-                          opacity=".6"/>
+                    <path
+                        d="M123 111 C95 80 60 72 38 83
+                           C60 112 90 123 123 111Z"
+                        fill="#BDE9DF"
+                        opacity=".7"/>
 
-                    <path d="M75 100 L145 135 M205 70 L174 155"
-                          stroke="#073F40"
-                          stroke-width="1"
-                          opacity=".4"/>
+                    <path
+                        d="M204 75 C230 55 260 55 279 70
+                           C257 91 230 94 204 75Z"
+                        fill="#BDE9DF"
+                        opacity=".6"/>
+
+                    <path
+                        d="M75 100 L145 135 M205 70 L174 155"
+                        stroke="#073F40"
+                        stroke-width="1"
+                        opacity=".4"/>
+
                 </svg>
+
             </div>
 
         </aside>
 
     </div>
+
 </main>
 {% endblock %}
 
 {% block scripts %}
+
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 
     const caption = document.getElementById("caption");
     const count = document.getElementById("captionCount");
+
     const fileInput = document.getElementById("media_file");
     const preview = document.getElementById("uploadPreview");
 
     if (caption && count) {
+
         const updateCount = () => {
             count.textContent = caption.value.length;
         };
 
         caption.addEventListener("input", updateCount);
+
         updateCount();
     }
 
     if (fileInput && preview) {
+
         fileInput.addEventListener("change", function () {
 
             const file = this.files[0];
@@ -362,16 +471,24 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
             if (!file.type.startsWith("image/")) {
+
                 alert("Please select an image file.");
+
                 this.value = "";
+
                 preview.hidden = true;
+
                 return;
             }
 
             preview.src = URL.createObjectURL(file);
+
             preview.hidden = false;
+
         });
     }
+
 });
 </script>
+
 {% endblock %}

@@ -899,18 +899,26 @@ def delete_brand(brand_id):
 @login_required
 def content():
 
+    user_id = session["user_id"]
+
     posts = Post.query.filter_by(
-        user_id=session["user_id"]
+        user_id=user_id
     ).order_by(
         Post.updated_at.desc()
     ).all()
 
+    reviewers = User.query.filter(
+        User.id != user_id,
+        User.is_verified.is_(True)
+    ).order_by(
+        User.name.asc()
+    ).all()
+
     return render_template(
         "content.html",
-        posts=posts
+        posts=posts,
+        reviewers=reviewers
     )
-
-
 # =====================================================
 # CREATE POST
 # =====================================================
@@ -1546,21 +1554,45 @@ def delete_schedule(entry_id):
 @login_required
 def approvals():
 
+    user_id = session["user_id"]
+
     items = (
         Approval.query.join(Post)
         .filter(
-            Post.user_id == session["user_id"]
+            (Post.user_id == user_id) |
+            (Approval.reviewer_id == user_id)
         )
         .order_by(
-            Approval.reviewed_at.desc(),
             Approval.id.desc()
         )
         .all()
     )
 
+    post_ids = [item.post_id for item in items]
+
+    review_history = []
+
+    if post_ids:
+        review_history = (
+            PostHistory.query
+            .filter(
+                PostHistory.post_id.in_(post_ids),
+                PostHistory.action.in_([
+                    "Post approved",
+                    "Post rejected"
+                ])
+            )
+            .order_by(
+                PostHistory.created_at.desc()
+            )
+            .all()
+        )
+
     return render_template(
         "approvals.html",
-        approvals=items
+        approvals=items,
+        review_history=review_history,
+        current_user_id=user_id
     )
 
 
@@ -1568,11 +1600,54 @@ def approvals():
 # SUBMIT FOR APPROVAL
 # =====================================================
 
-@app.route("/approvals/submit/<int:post_id>", methods=["POST"])
+@app.route(
+    "/approvals/submit/<int:post_id>",
+    methods=["POST"]
+)
 @login_required
 def submit_approval(post_id):
 
     post = owned_post(post_id)
+
+    reviewer_id = request.form.get(
+        "reviewer_id",
+        type=int
+    )
+
+    # Reviewer must be selected
+    if not reviewer_id:
+
+        flash(
+            "Please select a reviewer.",
+            "warning"
+        )
+
+        return redirect(url_for("content"))
+
+    # Owner cannot review their own post
+    if reviewer_id == session["user_id"]:
+
+        flash(
+            "You cannot assign yourself as reviewer.",
+            "danger"
+        )
+
+        return redirect(url_for("content"))
+
+    # Check whether reviewer exists and is verified
+    reviewer = User.query.filter_by(
+        id=reviewer_id,
+        is_verified=True
+    ).first()
+
+    if not reviewer:
+
+        flash(
+            "Selected reviewer is not available.",
+            "danger"
+        )
+
+        return redirect(url_for("content"))
 
     approval = Approval.query.filter_by(
         post_id=post.id
@@ -1580,15 +1655,18 @@ def submit_approval(post_id):
 
     if approval:
 
+        # Re-submit existing approval
+        approval.reviewer_id = reviewer.id
         approval.status = "pending"
-        approval.feedback = None
-        approval.reviewed_at = None
+
+        # Do not clear old feedback or reviewed_at.
+        # Previous review details remain available in history.
 
     else:
 
         approval = Approval(
             post_id=post.id,
-            reviewer_id=session["user_id"],
+            reviewer_id=reviewer.id,
             status="pending"
         )
 
@@ -1601,35 +1679,38 @@ def submit_approval(post_id):
 
     log_history(
         "Submitted for approval",
-        post.title,
+        f"Assigned reviewer: {reviewer.name}",
         post.id
     )
 
     db.session.commit()
 
     flash(
-        "Post submitted for approval.",
+        "Post submitted to reviewer successfully.",
         "success"
     )
 
-    return redirect(
-        url_for("approvals")
-    )
+    return redirect(url_for("approvals"))
 
 
 # =====================================================
 # REVIEW APPROVAL
 # =====================================================
 
-@app.route("/approvals/<int:approval_id>/review", methods=["POST"])
+@app.route(
+    "/approvals/<int:approval_id>/review",
+    methods=["POST"]
+)
 @login_required
 def review_approval(approval_id):
 
+    # Only the assigned reviewer can review
     approval = (
-        Approval.query.join(Post)
+        Approval.query
         .filter(
             Approval.id == approval_id,
-            Post.user_id == session["user_id"]
+            Approval.reviewer_id == session["user_id"],
+            Approval.status == "pending"
         )
         .first_or_404()
     )
@@ -1637,27 +1718,22 @@ def review_approval(approval_id):
     action = request.form.get("action")
 
     feedback = request.form.get(
-        "feedback", ""
+        "feedback",
+        ""
     ).strip()
 
-    if action not in {
-        "approved",
-        "rejected"
-    }:
+    if action not in {"approved", "rejected"}:
 
         flash(
             "Invalid approval action.",
             "danger"
         )
 
-        return redirect(
-            url_for("approvals")
-        )
+        return redirect(url_for("approvals"))
 
     approval.status = action
     approval.feedback = feedback
     approval.reviewed_at = datetime.utcnow()
-    approval.reviewer_id = session["user_id"]
 
     approval.post.status = action
 
@@ -1679,11 +1755,7 @@ def review_approval(approval_id):
         "success"
     )
 
-    return redirect(
-        url_for("approvals")
-    )
-
-
+    return redirect(url_for("approvals"))
 # =====================================================
 # HISTORY
 # =====================================================
